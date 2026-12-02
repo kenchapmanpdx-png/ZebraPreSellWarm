@@ -149,7 +149,7 @@ export default function Hero() {
             className="font-serif font-bold tracking-tight text-[#3D3733]"
             style={{ fontSize: 'clamp(2.5rem, 6vw, 5.5rem)', lineHeight: 1, letterSpacing: '-0.03em' }}
           >
-            <span className="block mb-2">Daily Nutrients, Built</span>
+            <span className="block mb-2">Daily Nutrients, Built </span>
             <span className="block text-[#B36B4D] italic font-normal">for Sensitive Systems</span>
           </motion.h1>
           {/* BLUF: names the brand and what it is in the first 60 words of

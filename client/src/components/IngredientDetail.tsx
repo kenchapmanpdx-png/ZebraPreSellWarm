@@ -414,7 +414,7 @@ export default function IngredientDetail({ data }: IngredientDetailProps) {
                                                 <span className="uppercase tracking-widest text-[10px] text-[#3D3733] bg-[#EBE8E1] border border-border/60 rounded px-2 py-0.5">
                                                     {ref.studyType}
                                                 </span>
-                                            )}
+                                            )}{" "}
                                             {ref.pmid && (
                                                 <a
                                                     href={`https://pubmed.ncbi.nlm.nih.gov/${ref.pmid}/`}
@@ -424,7 +424,7 @@ export default function IngredientDetail({ data }: IngredientDetailProps) {
                                                 >
                                                     PubMed {ref.pmid}
                                                 </a>
-                                            )}
+                                            )}{" "}
                                             {ref.doi && (
                                                 <a
                                                     href={`https://doi.org/${ref.doi}`}
@@ -434,7 +434,7 @@ export default function IngredientDetail({ data }: IngredientDetailProps) {
                                                 >
                                                     doi:{ref.doi}
                                                 </a>
-                                            )}
+                                            )}{" "}
                                             {ref.pmc && (
                                                 <a
                                                     href={`https://pmc.ncbi.nlm.nih.gov/articles/${ref.pmc}/`}
@@ -444,7 +444,7 @@ export default function IngredientDetail({ data }: IngredientDetailProps) {
                                                 >
                                                     Free full text ({ref.pmc})
                                                 </a>
-                                            )}
+                                            )}{" "}
                                             {!ref.pmid && ref.link && (
                                                 <a
                                                     href={ref.link}

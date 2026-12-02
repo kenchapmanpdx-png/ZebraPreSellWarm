@@ -77,7 +77,7 @@ const STATIC_ROUTES: Record<string, RouteMeta> = {
   "/": {
     title: "ZebraThrive | Supplements for the EDS, POTS & MCAS Community",
     description:
-      "Research-driven AM capsules, PM capsules, and Daily Powder built around the sensitivities of the zebra community. Forms and doses disclosed; every confirmed excipient listed.",
+      "Research-driven AM capsules, PM capsules and Daily Powder for the zebra community's sensitivities, with every form, dose and confirmed excipient listed.",
   },
   "/the-how": {
     title: "The How: Formulation Rationale | ZebraThrive",
@@ -92,12 +92,12 @@ const STATIC_ROUTES: Record<string, RouteMeta> = {
   "/our-promise": {
     title: "Our Promise: Constitution | ZebraThrive",
     description:
-      "ZebraThrive's commitments: disclosed ingredients and confirmed excipients, ingredient lots checked against their COAs before production, cited evidence, and honest limits on what we claim.",
+      "ZebraThrive's commitments: disclosed ingredients and confirmed excipients, lots checked against their COAs, cited evidence and honest limits on what we claim.",
   },
   "/excipients": {
     title: "Excipients ZebraThrive Leaves Out, and What It Uses Instead",
     description:
-      "Why ZebraThrive leaves out added citric acid, magnesium stearate, titanium dioxide, carrageenan, gelatin, dyes, flavors and soy, what it uses instead, and what is still being confirmed with suppliers.",
+      "Why ZebraThrive leaves out added citric acid, magnesium stearate, titanium dioxide, carrageenan and gelatin, what it uses instead, and what is being confirmed.",
   },
   "/preorder": {
     title: "Reserve: Coming Soon | ZebraThrive",

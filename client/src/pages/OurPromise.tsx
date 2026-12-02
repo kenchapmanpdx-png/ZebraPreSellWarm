@@ -221,8 +221,8 @@ const NEVER_DO = [
     desc: "No titanium dioxide. No added citric acid, and we are confirming that none arrives with any raw material. No artificial dyes. No added carrageenan, and we are confirming that the capsule shells are made without it. No magnesium stearate. We prioritize biological function over shelf aesthetics."
   },
   {
-    title: "Never underdose.",
-    desc: "We choose doses from published human studies wherever they exist, and each ingredient page explains the basis for its dose. No 'pixie dusting' just to pad the label."
+    title: "Never pad the label.",
+    desc: "Each ingredient page explains the basis for its dose: published human studies where they exist, daily nutrient needs for vitamins and minerals, and safety limits. Where our dose is below the doses studied, the page says so. No 'pixie dusting'."
   },
   {
     title: "Never ignore your medications.",

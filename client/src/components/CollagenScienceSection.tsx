@@ -32,8 +32,8 @@ export default function CollagenScienceSection() {
     {
       id: 'mmp-inhibition',
       icon: Shield,
-      title: "Support Normal Collagen Turnover",
-      subtitle: "MMP Inhibition",
+      title: "Collagen-Degrading Enzymes",
+      subtitle: "MMPs (Lab Research)",
       color: "text-blue-700",
       bg: "bg-blue-50",
       border: "border-blue-200",
@@ -92,7 +92,7 @@ export default function CollagenScienceSection() {
       border: "border-emerald-200",
       gradient: "from-emerald-500/10 to-transparent",
       summary: "Vitamin C supports normal collagen formation. It is the cofactor the body uses to stabilize new collagen.",
-      problem: "Collagen formation depends on vitamin C and copper as cofactors.",
+      problem: "Collagen formation depends on vitamin C as a cofactor.",
       solution: "Buffered sodium ascorbate, 1,000 mg of vitamin C a day.",
       mechanisms: [
         { name: "Hydroxylation", role: "Vitamin C stabilizes the collagen helix", ingredients: ["Vitamin C (Sodium Ascorbate)"] }
@@ -102,18 +102,18 @@ export default function CollagenScienceSection() {
     {
       id: 'fibroblasts',
       icon: Zap,
-      title: "Energy for the Cells That Build Collagen",
-      subtitle: "Energy Nutrients",
+      title: "Energy Nutrients",
+      subtitle: "B Vitamins and NR",
       color: "text-violet-700",
       bg: "bg-violet-50",
       border: "border-violet-200",
       gradient: "from-violet-500/10 to-transparent",
-      summary: "Fibroblasts are the cells that build collagen. We include B-vitamins and NR that support normal energy metabolism, plus vitamin C and manganese, which are part of the body's antioxidant systems.",
+      summary: "We include B vitamins and NR, which support normal energy metabolism, and vitamin C, which is part of the body's antioxidant defenses.",
       problem: "",
       solution: "B-vitamins and NR support normal cellular energy metabolism, and vitamin C supports the body's antioxidant defenses.",
       mechanisms: [
         { name: "NAD+ / Mitochondrial Fuel", role: "Fuels ATP synthesis", ingredients: ["Nicotinamide Riboside", "Benfotiamine", "R5P"] },
-        { name: "Antioxidant Defense", role: "Part of the body's antioxidant systems", ingredients: ["Vitamin C", "Manganese Bisglycinate"] }
+        { name: "Antioxidant Defense", role: "Part of the body's antioxidant defenses", ingredients: ["Vitamin C"] }
       ],
       keyInsight: "NR is in the PM capsule, taken once a day."
     },
@@ -197,12 +197,11 @@ export default function CollagenScienceSection() {
       bg: "bg-red-50",
       border: "border-red-200",
       gradient: "from-red-500/10 to-transparent",
-      summary: "Some ingredients, such as taurine, grape seed and quercetin, can lower blood pressure slightly, and together the effect may add up. If you have low blood pressure or take midodrine or fludrocortisone, talk with your doctor before starting.",
-      problem: "Many people in this community have low blood pressure, so we tracked the blood pressure effect of every ingredient and disclose the ones that can lower it.",
-      solution: "Most ingredients have small or no effects on blood pressure on their own, but a few can lower it slightly and the effects may add up.",
+      summary: "The formula may affect blood pressure and heart rate. If yours runs low, you have POTS, or you take midodrine, fludrocortisone, droxidopa, a beta-blocker, ivabradine, clonidine or guanfacine, talk with your healthcare provider before starting. Stop and seek advice if dizziness on standing gets worse.",
+      problem: "Many people in this community have low blood pressure, so we tracked the blood pressure and heart rate effects of every ingredient. Taurine, quercetin, grape seed and chlorogenic acid can each lower blood pressure slightly, and the effects may add up. Standing blood pressure has not been studied for any of them.",
+      solution: "Take each serving with a light meal or snack and a full glass of fluid, take your first serving seated, and keep your usual salt and fluid plan.",
       mechanisms: [
-        { name: "Sodium", role: "Small sodium contribution", ingredients: ["Sodium Ascorbate"] },
-        { name: "Vascular Tone", role: "Vitamin C supports normal collagen formation in blood vessels", ingredients: ["Vitamin C"] }
+        { name: "Sodium", role: "Small sodium contribution; does not replace your salt and fluid plan", ingredients: ["Sodium Ascorbate"] }
       ],
       keyInsight: "Sodium ascorbate adds about 130 mg of sodium per day (65 mg per scoop) alongside the vitamin C."
     },
@@ -226,7 +225,7 @@ export default function CollagenScienceSection() {
     }
   ];
 
-  // Cluster the 11 pathways into 4 thematic groups for visual rhythm.
+  // Cluster the 11 research areas into 4 thematic groups for visual rhythm.
   const clusters: Array<{
     id: string;
     label: string;
@@ -238,7 +237,7 @@ export default function CollagenScienceSection() {
     {
       id: 'protect',
       label: 'Cluster 01',
-      title: 'Collagen Turnover',
+      title: 'Collagen Turnover Research',
       subtitle: 'Ingredients studied in lab research for effects on the enzymes that break down connective tissue.',
       accent: '#0F2A22',
       pathwayIds: ['mmp-inhibition', 'transcription', 'vicious-cycle']
@@ -246,8 +245,8 @@ export default function CollagenScienceSection() {
     {
       id: 'build',
       label: 'Cluster 02',
-      title: 'Support New Collagen Formation',
-      subtitle: 'Vitamin C for normal collagen formation, plus the energy nutrients cells use to do the work.',
+      title: 'Collagen Formation and Energy',
+      subtitle: 'Vitamin C for normal collagen formation, plus B vitamins and NR for normal energy metabolism.',
       accent: '#2D6B52',
       pathwayIds: ['synthesis', 'fibroblasts']
     },
@@ -276,7 +275,7 @@ export default function CollagenScienceSection() {
       {/* SECTION 1: VICIOUS CYCLE - pinned scroll-scrubbed sequence */}
       <ViciousCycle />
 
-      {/* SECTION 2: DARK BAND - "11 Pathways" intro */}
+      {/* SECTION 2: DARK BAND - "11 research areas" intro */}
       <section className="bg-[#0F2A22] py-20 md:py-24 px-4 sm:px-6 relative overflow-hidden">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#B36B4D]/10 rounded-full blur-[120px]" aria-hidden="true" />
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#2D6B52]/15 rounded-full blur-[120px]" aria-hidden="true" />
@@ -286,10 +285,10 @@ export default function CollagenScienceSection() {
             The ZebraThrive Formula
           </span>
           <h2 className="text-4xl md:text-6xl font-serif font-bold text-white mb-6 leading-tight">
-            One system built around 11 biological pathways in <span className="text-[#D4A373] italic font-normal">collagen and mast cell research</span>
+            One system drawing on 11 areas of research, <span className="text-[#D4A373] italic font-normal">each labeled by evidence</span>
           </h2>
           <p className="text-white/75 text-lg md:text-xl font-medium max-w-2xl mx-auto leading-relaxed">
-            Rather than focusing on one thing, the formula includes ingredients chosen from research on many pathways in collagen and mast cell biology, organized into four clusters.
+            Rather than focusing on one thing, the formula draws on research in several areas, from collagen formation and energy metabolism to the gut lining, organized into four clusters. Where that research is lab-only, we say so; the human evidence for each ingredient is on its page.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3 mt-10">
@@ -441,7 +440,7 @@ export default function CollagenScienceSection() {
           <div className="text-center pt-8">
             <div className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 max-w-[92vw] px-5 sm:px-6 py-3 bg-[#3D3733] text-white rounded-2xl sm:rounded-full shadow-xl hover:scale-105 transition-transform cursor-default">
               <Zap className="w-4 h-4 text-[#B36B4D] flex-shrink-0" aria-hidden="true" />
-              <span className="text-[11px] sm:text-xs font-bold tracking-wider sm:tracking-widest uppercase">26 Ingredients, 11 Research Pathways, 1 System</span>
+              <span className="text-[11px] sm:text-xs font-bold tracking-wider sm:tracking-widest uppercase">26 Ingredients, 11 Research Areas, 1 System</span>
             </div>
           </div>
 

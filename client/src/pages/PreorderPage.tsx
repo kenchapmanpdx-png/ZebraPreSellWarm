@@ -111,7 +111,7 @@ export default function PreorderPage() {
             </Badge>
 
             <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-              Be the First to Experience
+              Be the First to Experience{' '}
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600 mt-2">
                 ZebraThrive
               </span>

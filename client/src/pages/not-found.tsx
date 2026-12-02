@@ -30,12 +30,12 @@ export default function NotFound() {
               <span className="text-xs text-[#5D5752]">Start at the top of the story.</span>
             </Link>
             <Link
-              href="/the-how"
+              href="/ingredients"
               className="group flex flex-col items-center gap-3 p-6 bg-white/60 border border-white rounded-2xl hover:shadow-lg hover:bg-white transition-all"
             >
               <ArrowRight className="w-6 h-6 text-[#B36B4D]" aria-hidden="true" />
-              <span className="text-sm font-bold uppercase tracking-widest text-[#0F2A22]">The How</span>
-              <span className="text-xs text-[#5D5752]">Why each ingredient is in the formula.</span>
+              <span className="text-sm font-bold uppercase tracking-widest text-[#0F2A22]">Ingredients</span>
+              <span className="text-xs text-[#5D5752]">Doses, forms and evidence for each one.</span>
             </Link>
             <Link
               href="/our-promise"

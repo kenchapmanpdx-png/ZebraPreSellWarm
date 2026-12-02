@@ -21,7 +21,7 @@ const stats = [
     target: 26,
     suffix: '',
     label: 'Active ingredients',
-    blurb: 'Each one chosen for a published mechanism, with the evidence level stated on its ingredient page. None included for marketing.',
+    blurb: 'Each one has a stated reason, form and dose, with the evidence level on its ingredient page. None included for marketing.',
   },
   {
     target: 100,
@@ -31,9 +31,9 @@ const stats = [
   },
   {
     target: 11,
-    suffix: ' paths',
-    label: 'Lab-studied mechanisms',
-    blurb: 'Mechanisms studied in lab research, from collagen-degrading enzymes to mast cells; the human evidence for each is on its ingredient page.',
+    suffix: ' areas',
+    label: 'Research areas',
+    blurb: 'From collagen formation to the gut lining, each labeled by evidence level. Where the research is lab-only, we say so.',
   },
   {
     target: 0,
@@ -129,7 +129,7 @@ export default function BrandByNumbers() {
             By the numbers
           </p>
           <h2 className="text-3xl md:text-5xl font-serif font-bold text-[#3D3733] leading-tight max-w-3xl mx-auto">
-            Built on published mechanisms, lot checks and{' '}
+            Built on stated evidence, lot checks and{' '}
             <span className="text-[#B36B4D] italic font-normal">disclosed excipients</span>.
           </h2>
           <p className="mt-5 text-[#5D5752] text-base md:text-lg font-medium max-w-2xl mx-auto leading-relaxed">

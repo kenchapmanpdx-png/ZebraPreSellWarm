@@ -26,7 +26,7 @@ export const INGREDIENT_SEO: Record<string, IngredientSeo> = {
   "magnesium-bisglycinate": {
     title: "Magnesium Bisglycinate (Glycinate): Dose, Evidence | ZebraThrive",
     description:
-      "Magnesium bisglycinate at about 300 mg elemental magnesium a day: why this form, absorption and gut tolerance, how chelate identity is checked, the evidence, and safety.",
+      "Magnesium bisglycinate at about 300 mg elemental magnesium a day: why this form, absorption and gut tolerance, chelate identity checks, evidence and safety.",
   },
   "taurine": {
     title: "Taurine Supplement: Dose, Evidence and Safety | ZebraThrive",
@@ -46,7 +46,7 @@ export const INGREDIENT_SEO: Record<string, IngredientSeo> = {
   "pine-bark-extract": {
     title: "Pine Bark Extract (OPCs): Dose, Evidence, Safety | ZebraThrive",
     description:
-      "Pine bark extract standardized to 65 to 75% OPCs at 200 mg a day: what procyanidins are, how the extract is checked, what the evidence does and does not show, and safety notes.",
+      "Pine bark extract at 200 mg a day, standardized to 65 to 75% OPCs: what procyanidins are, how the extract is checked, what the evidence shows, and safety.",
   },
   "grape-seed-extract": {
     title: "Grape Seed Extract (OPCs): Dose, Evidence, Safety | ZebraThrive",
@@ -71,7 +71,7 @@ export const INGREDIENT_SEO: Record<string, IngredientSeo> = {
   "zinc-carnosine": {
     title: "Zinc Carnosine: Dose, Evidence and Safety | ZebraThrive",
     description:
-      "Zinc carnosine at 75 mg a day, split AM and PM: the small human studies on the gut lining, the zinc L-carnosine complex, copper balance and safety, and medication timing.",
+      "Zinc carnosine at 75 mg a day, split AM and PM: small human gut-lining studies, the zinc L-carnosine complex, copper balance, safety and medication timing.",
   },
   "benfotiamine": {
     title: "Benfotiamine (Vitamin B1): Dose, Evidence, Safety | ZebraThrive",
@@ -86,7 +86,7 @@ export const INGREDIENT_SEO: Record<string, IngredientSeo> = {
   "p5p": {
     title: "P5P (Active Vitamin B6): Dose, Evidence, Safety | ZebraThrive",
     description:
-      "P5P, the coenzyme form of vitamin B6, providing 4 mg of vitamin B6 in the ZebraThrive AM capsule: why this form, how the dose relates to the B6 upper limit, what the evidence shows, and safety.",
+      "P5P, the coenzyme form of vitamin B6, at 4 mg of B6 in the ZebraThrive AM capsule: why this form, the dose versus the B6 upper limit, the evidence and safety.",
   },
   "r5p": {
     title: "R5P (Active Vitamin B2): Dose, Evidence, Safety | ZebraThrive",

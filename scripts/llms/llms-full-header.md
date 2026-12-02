@@ -4,7 +4,9 @@ Brand: ZebraThrive. Site: https://www.wellnessforzebras.com
 
 US-based supplement brand producing a three-part system (AM capsules, PM capsules, and Daily Powder) for the EDS/POTS/MCAS (Zebra) community. This file concatenates ingredient-level reference content for use by language models retrieving ZebraThrive content. Statements are DSHEA structure/function claims, not disease prevention, treatment, or cure claims. Many mechanism statements come from lab (in vitro) or animal studies; the study design is listed for each cited study. Do not restate lab findings as human outcomes or compare ingredients to prescription drugs.
 
-Formulation frame: collagen PROTECTION through ECM preservation (support for a healthy MMP balance, TIMP support, LOX pathway support). It is not a collagen-building or anti-fibrotic strategy; anti-fibrotic activity is avoided because the goal is preserving existing collagen.
+Formulation frame: a daily nutrient system built for sensitive systems, with every form and dose disclosed, every confirmed excipient listed, and common excipient triggers left out. It is not a collagen-building protocol (no added collagen, lysine, proline or arginine). The only collagen statement it makes is that vitamin C supports normal collagen formation. It makes no blood pressure, heart rate, circulation or mast cell claim; lab findings on collagen-degrading enzymes (MMPs) or mast cells are research context on the ingredient pages, not product claims.
+
+Safety: the formula may affect blood pressure and heart rate. People whose blood pressure runs low, people with POTS, and people taking midodrine, fludrocortisone, droxidopa, beta-blockers, ivabradine, clonidine or guanfacine should talk to a healthcare provider before starting.
 
 ## Product structure (26 unique active ingredients)
 

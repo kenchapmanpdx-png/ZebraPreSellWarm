@@ -8,8 +8,9 @@
  *   2. Each of the four nodes ignites as the arc reaches it.
  *   3. The centre hub rotates as the loop fills.
  *   4. At loop close, the ring washes inflamed red (self-reinforcing).
- *   5. Climax: the loop retracts open, a copper intervention mark appears,
- *      and "Intervention is possible" rises in.
+ *   5. Close: the red wash fades and a note on where the formula fits rises
+ *      in. No "intervention" mark: formula v9.0 makes no claim that any
+ *      ingredient breaks this proposed loop (2026-12-02 audit).
  *
  * Accessibility:
  *   - All motion is scroll-scrubbed: 1:1 with user input, no autoplay.
@@ -109,7 +110,6 @@ export default function ViciousCycle() {
         const redOverlay = q('#vc-red')[0];
         const inflamed = q('#vc-inflamed')[0];
         const climax = q('#vc-climax')[0];
-        const slash = q('#vc-slash')[0];
         const cards = q('[data-vc-card]');
         const dots = q('[data-vc-dot]');
 
@@ -122,7 +122,6 @@ export default function ViciousCycle() {
         gsap.set(redOverlay, { opacity: 0 });
         gsap.set(inflamed, { opacity: 0, y: 16 });
         gsap.set(climax, { opacity: 0, y: 36 });
-        gsap.set(slash, { opacity: 0, scale: 0.4, transformOrigin: 'center' });
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -162,15 +161,14 @@ export default function ViciousCycle() {
         // BIG DWELL: the red "self-reinforcing" state holds static from ~15 to 23
         // (a long read window before anything else moves).
 
-        // Release into intervention
+        // Release: the red wash fades and the fit note rises in
         tl.to(inflamed, { opacity: 0, y: -14, duration: 1.0 }, 23);
         tl.to(redOverlay, { opacity: 0, duration: 2.2 }, 23.4);
-        // Arc retracts open, leaving a gap at the top, and recolours copper
-        tl.to(arc, { strokeDashoffset: 190, stroke: '#A4613A', duration: 2.2, ease: 'power2.inOut' }, 23.4);
-        tl.to(slash, { opacity: 1, scale: 1, duration: 1.4, ease: 'back.out(2)' }, 24.0);
+        // Arc recolours copper; the loop stays closed (no ingredient is shown to break it)
+        tl.to(arc, { stroke: '#A4613A', duration: 2.2, ease: 'power2.inOut' }, 23.4);
         tl.to(hub, { rotation: '+=70', duration: 2 }, 23.6);
         tl.to(climax, { opacity: 1, y: 0, duration: 1.8, ease: 'power2.out' }, 24.6);
-        // SMALL DWELL: hold "Intervention is possible" ~2 units before the pin releases
+        // SMALL DWELL: hold the fit note ~2 units before the pin releases
         tl.to({}, { duration: 2 }, 26.4);
 
         return () => {
@@ -211,7 +209,7 @@ export default function ViciousCycle() {
                 className="relative mx-auto aspect-square"
                 style={{ width: 'min(58vh, 540px)' }}
               >
-                {/* SVG: ring track + animated arc + node dots + slash */}
+                {/* SVG: ring track + animated arc + node dots */}
                 <svg
                   className="absolute inset-0 w-full h-full pointer-events-none"
                   viewBox="0 0 600 600"
@@ -255,18 +253,6 @@ export default function ViciousCycle() {
                       strokeWidth="4"
                     />
                   ))}
-                  {/* intervention slash at the top gap */}
-                  <g id="vc-slash">
-                    <line
-                      x1={CENTER - 34}
-                      y1={CENTER - RING_R - 30}
-                      x2={CENTER + 34}
-                      y2={CENTER - RING_R + 30}
-                      stroke="#A4613A"
-                      strokeWidth="9"
-                      strokeLinecap="round"
-                    />
-                  </g>
                 </svg>
 
                 {/* inflamed-red overlay (fades in at loop close) */}
@@ -319,7 +305,7 @@ export default function ViciousCycle() {
               </div>
 
               {/* climax labels (sit under the stage, overlapping region) */}
-              <div className="relative h-20 mt-2">
+              <div className="relative h-24 mt-2">
                 <div
                   id="vc-inflamed"
                   className="absolute inset-x-0 top-0 flex justify-center"
@@ -334,10 +320,10 @@ export default function ViciousCycle() {
                   className="absolute inset-x-0 top-0 flex flex-col items-center"
                 >
                   <span className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#A4613A] text-white text-base font-bold shadow-lg">
-                    Ingredients studied at several points
-                  </span>
-                  <span className="mt-3 text-[#6B655F] text-sm font-medium">
-                    Our formula includes nutrients for normal collagen formation and energy metabolism, plus ingredients studied in lab research on mast cells.
+                    Where ZebraThrive fits
+                  </span>{' '}
+                  <span className="mt-3 max-w-2xl text-center text-[#6B655F] text-sm font-medium">
+                    Vitamin C supports normal collagen formation. Other ingredients have been studied in lab research on parts of this loop; none has been shown to change it in people.
                   </span>
                 </div>
               </div>
@@ -369,8 +355,11 @@ export default function ViciousCycle() {
               <div className="flex flex-col items-center pt-8">
                 <div className="h-12 w-0.5 bg-gradient-to-b from-transparent to-[#D4A373]" aria-hidden="true" />
                 <div className="bg-white border border-[#D4A373]/30 px-6 py-2 rounded-full shadow-sm text-[#8B5E4B] font-serif italic text-base -mt-3">
-                  Ingredients studied at several points
+                  Where ZebraThrive fits
                 </div>
+                <p className="mt-3 max-w-sm text-center text-sm text-[#5D5752] leading-relaxed font-medium">
+                  Vitamin C supports normal collagen formation. Other ingredients have been studied in lab research on parts of this loop; none has been shown to change it in people.
+                </p>
               </div>
             </div>
 

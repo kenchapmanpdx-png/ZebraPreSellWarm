@@ -42,7 +42,8 @@ export const SITE_LAUNCH = "2026-05-10";
 // 2026-11-07: JSON-LD dates carry time + offset; isPartOf -> WebSite;
 // citation headlines.
 // 2026-11-14: citation authors as Person/Organization (schema.org validation).
-export const INGREDIENT_TEMPLATE_CHANGED = "2026-11-14";
+// 2026-12-02: reference links separated in page text.
+export const INGREDIENT_TEMPLATE_CHANGED = "2026-12-02";
 
 // JSON-LD / article:* times. Google's Rich Results Test flags date-only values
 // ("Invalid datetime value", "missing a timezone"). Midnight in Arizona
@@ -57,7 +58,8 @@ export const CORE_PAGE_DATES: Record<string, PageDate> = {
   // 2026-11-07: WebSite (site name) JSON-LD.
   // 2026-11-14: claims audit copy merged (home sections).
   // 2026-11-25: formula v9.0: 26 ingredients, 11 pathways, chromium, astaxanthin and luteolin retired, powder 6.8 g.
-  "/": { published: SITE_LAUNCH, modified: "2026-11-25", structural: "2026-11-07" },
+  // 2026-12-02: research section and FAQ aligned to v9.0 claims rules; whole-product blood pressure caution; description shortened.
+  "/": { published: SITE_LAUNCH, modified: "2026-12-02", structural: "2026-12-02" },
   // 2026-11-01: visible breadcrumbs, card headings H3 -> H2.
   // 2026-11-07: title, H1 and opening paragraph name the brand and the 29 ingredients.
   // 2026-11-14: ItemList JSON-LD of the ingredient pages.
@@ -68,13 +70,15 @@ export const CORE_PAGE_DATES: Record<string, PageDate> = {
   // 2026-11-07: Never/Always lists promoted to H2; dropped mention of the unpublished "The How" page.
   // 2026-11-14: claims audit copy merged (commitments wording).
   // 2026-11-25: astaxanthin carrier mention removed (formula v9.0).
-  "/our-promise": { published: SITE_LAUNCH, modified: "2026-11-25" },
+  // 2026-12-02: "Never underdose" restated as "Never pad the label" (doses below studied levels are disclosed); description shortened.
+  "/our-promise": { published: SITE_LAUNCH, modified: "2026-12-02", structural: "2026-12-02" },
   // 2026-11-05: excipient hub added (SEO/GEO audit A13).
   // 2026-11-07: og:type article, JSON-LD datetimes.
   // 2026-11-13: FAQ "What are HPMC capsules?" added (keyword retune).
   // 2026-11-14: claims audit copy merged (carrier and excipient disclosures).
   // 2026-11-25: astaxanthin carrier row removed (formula v9.0).
-  "/excipients": { published: "2026-11-05", modified: "2026-11-25", structural: "2026-11-07" },
+  // 2026-12-02: description shortened to 159 characters.
+  "/excipients": { published: "2026-11-05", modified: "2026-11-25", structural: "2026-12-02" },
   // 2026-11-13: cluster hubs drafted (noindex until published in clusterHubs.ts).
   // Set a hub's dates to its publish date in the commit that publishes it.
   // 2026-11-25: retired ingredients removed (formula v9.0).
@@ -98,10 +102,12 @@ export const INGREDIENT_DATES: Record<string, PageDate> = {
   "palmitoylethanolamide": { published: "2026-05-11", modified: "2026-11-25" },
   // 2026-11-07: unsourced "75% of POTS patients are deficient" removed (decision 2026-11-05).
   // 2026-11-13: FAQ on bisglycinate vs glycinate added; title names the common form (keyword retune).
-  "magnesium-bisglycinate": { published: "2026-05-11", modified: "2026-11-13" },
+  // 2026-12-02: autonomic and glycine-collagen wording removed; dose rationale restated as intake gap (decision 2026-11-05).
+  "magnesium-bisglycinate": { published: "2026-05-11", modified: "2026-12-02", structural: "2026-12-02" },
   // 2026-11-14: evidence-graded claims copy merged (claims audit Prompts 7 and 8, branch fix/public-claims-2026-11-10).
   // 2026-11-25: claims pass: copy aligned to the 2026-11-13 ingredient decisions.
-  "taurine": { published: SITE_LAUNCH, modified: "2026-11-25" },
+  // 2026-12-02: cardiovascular-benefit dose rationale replaced (no cardiovascular claim, run 31).
+  "taurine": { published: SITE_LAUNCH, modified: "2026-12-02" },
   // 2026-11-05: citation metadata corrected (PMID check).
   // 2026-11-13: title leads with "Buffered Vitamin C" (keyword retune).
   // 2026-11-14: evidence-graded claims copy merged (claims audit Prompts 7 and 8, branch fix/public-claims-2026-11-10).
@@ -109,9 +115,11 @@ export const INGREDIENT_DATES: Record<string, PageDate> = {
   "vitamin-c": { published: SITE_LAUNCH, modified: "2026-11-25", structural: "2026-11-13" },
   // 2026-11-14: evidence-graded claims copy merged (claims audit Prompts 7 and 8, branch fix/public-claims-2026-11-10).
   // 2026-11-25: dose 500 mg (AM + PM) to 300 mg, PM only (formula v9.0).
-  "nicotinamide-riboside": { published: SITE_LAUNCH, modified: "2026-11-25" },
+  // 2026-12-02: inclusion reason restated on human NAD+ data; lab mast cell and collagen-enzyme lines removed from the summary.
+  "nicotinamide-riboside": { published: SITE_LAUNCH, modified: "2026-12-02" },
   // 2026-11-14: evidence-graded claims copy merged (claims audit Prompts 7 and 8, branch fix/public-claims-2026-11-10).
-  "pine-bark-extract": { published: "2026-05-11", modified: "2026-11-14" },
+  // 2026-12-02: key points restated per pine bark decision 2026-11-12; description shortened.
+  "pine-bark-extract": { published: "2026-05-11", modified: "2026-12-02", structural: "2026-12-02" },
   // 2026-11-14: evidence-graded claims copy merged (claims audit Prompts 7 and 8, branch fix/public-claims-2026-11-10).
   // 2026-11-25: split 100 + 70 to 85 + 85 mg (formula v9.0). Claims pass: copy aligned to the 2026-11-13 ingredient decisions.
   "grape-seed-extract": { published: "2026-05-11", modified: "2026-11-25" },
@@ -121,9 +129,11 @@ export const INGREDIENT_DATES: Record<string, PageDate> = {
   "quercetin-phytosome": { published: "2026-05-11", modified: "2026-11-25" },
   // 2026-11-14: evidence-graded claims copy merged (claims audit Prompts 7 and 8, branch fix/public-claims-2026-11-10).
   // 2026-11-25: caffeine specification updated to 0.4% max. Claims pass: copy aligned to the 2026-11-13 ingredient decisions.
-  "chlorogenic-acid": { published: "2026-05-11", modified: "2026-11-25" },
+  // 2026-12-02: caffeine limit shown as a target while the lot is being sourced.
+  "chlorogenic-acid": { published: "2026-05-11", modified: "2026-12-02" },
   "l-theanine": { published: SITE_LAUNCH, modified: "2026-10-08" },
-  "zinc-carnosine": { published: SITE_LAUNCH, modified: "2026-11-14" },
+  // 2026-12-02: description shortened.
+  "zinc-carnosine": { published: SITE_LAUNCH, modified: "2026-11-14", structural: "2026-12-02" },
   // 2026-11-14: evidence-graded claims copy merged (claims audit Prompts 7 and 8, branch fix/public-claims-2026-11-10).
   "benfotiamine": { published: SITE_LAUNCH, modified: "2026-11-14" },
   // 2026-11-14: evidence-graded claims copy merged (claims audit Prompts 7 and 8, branch fix/public-claims-2026-11-10).
@@ -132,7 +142,8 @@ export const INGREDIENT_DATES: Record<string, PageDate> = {
   // 2026-11-13: first FAQ question reworded to "P5P vs B6" (keyword retune).
   // 2026-11-14: evidence-graded claims copy merged (claims audit Prompts 7 and 8, branch fix/public-claims-2026-11-10).
   // 2026-11-25: dose set at 4 mg vitamin B6 (formula v9.0).
-  "p5p": { published: SITE_LAUNCH, modified: "2026-11-25", structural: "2026-11-13" },
+  // 2026-12-02: description shortened.
+  "p5p": { published: SITE_LAUNCH, modified: "2026-11-25", structural: "2026-12-02" },
   // 2026-11-05: Rooney 2020 citation corrected to the PubMed-indexed paper (PMID 32330571).
   // 2026-11-14: evidence-graded claims copy merged (claims audit Prompts 7 and 8, branch fix/public-claims-2026-11-10).
   "r5p": { published: "2026-05-11", modified: "2026-11-14" },

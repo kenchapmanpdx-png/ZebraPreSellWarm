@@ -329,16 +329,16 @@ function corePagesMarkdown(): Array<{ path: string; content: string }> {
       path: "the-how.md",
       content: `# The How: ZebraThrive's Three-Part System
 
-> ZebraThrive is a three-part system: AM capsules, PM capsules, and a Daily Powder. Together they provide structure/function support in three areas relevant to people living with hEDS, POTS, and MCAS: autonomic balance (HRV, a calm stress response), mast cell support (stability, DAO and HNMT cofactors), and ECM preservation (support for a healthy MMP balance, LOX/copper-dependent cross-linking, antioxidant protection of existing collagen).
+> ZebraThrive is a three-part system: AM capsules, PM capsules, and a Daily Powder. This page explains how the formula is split across the day and why each part holds what it holds. Vitamin C supports normal collagen formation and the B vitamins support normal energy metabolism; research on other areas, including mast cells and collagen-degrading enzymes, is lab research and is labeled that way on each ingredient page.
 
 **Page:** ${BASE}/the-how
 **Brand:** ZebraThrive
 **Author:** Ken Chapman, Founder of ZebraThrive
 **Last reviewed:** ${updatedFor("/the-how")}
 
-## Core thesis
+## Core approach
 
-ZebraThrive is a collagen-protection brand, not a collagen-building brand. Adding more collagen does not address how quickly existing collagen is broken down. The formula focuses on supporting a healthy balance of matrix metalloproteinases (MMPs, the enzymes that break collagen down), lysyl oxidase (LOX) and copper-dependent cross-linking for the quality of new collagen, and normal mast cell stability. This is structure/function support; the product is not intended to diagnose, treat, cure, or prevent any disease.
+ZebraThrive is not a collagen-building protocol: it adds no collagen, lysine, proline or arginine. The formula is built for tolerability first: every form and dose disclosed, every confirmed excipient listed, and common excipient triggers left out. Doses follow published human studies where they exist, daily nutrient needs for vitamins and minerals, and safety limits. The only collagen statement it makes is that vitamin C supports normal collagen formation, and it makes no blood pressure, heart rate or mast cell claim. The formula may affect blood pressure and heart rate; if yours runs low, you have POTS, or you take blood pressure or heart rate medication, talk to your healthcare provider first. This is structure/function information; the product is not intended to diagnose, treat, cure, or prevent any disease.
 
 ## AM capsules
 
@@ -374,12 +374,13 @@ ${FDA_DISCLAIMER}
 
 ## Commitments
 
-1. **Ingredient transparency.** Every ingredient page lists exact form, dose, scientific name, mechanism, and primary-literature citations. No proprietary blends. No hidden excipients.
+1. **Ingredient transparency.** Every ingredient page lists exact form, dose, scientific name, mechanism, and primary-literature citations. No proprietary blends. Every excipient and carrier we have confirmed is listed, and we name the ones still being confirmed.
 2. **Documented decisions.** Each ingredient page explains why it is in the formula, the forms we considered, and the human studies we relied on.
-3. **Testing.** Raw materials are qualified by Certificate of Analysis against our specifications, and every production lot is checked by our cGMP manufacturer for identity, potency, heavy metals, and microbial limits.
-4. **Patient-first formulation.** Excipients are screened against mast-cell triggers known in the MCAS literature.
-5. **No disease claims.** All statements are DSHEA structure/function claims, not treatment or cure claims.
-6. **Accountability.** When we change a formulation, we publish the change and the reason.
+3. **Testing.** Every ingredient lot will be checked against its Certificate of Analysis and the specifications in our purchase order before production, and each finished batch will go through our manufacturer's finished-product testing before release.
+4. **Excipients chosen for sensitive systems.** We leave out the excipients our community most often reports avoiding (added citric acid, magnesium stearate, titanium dioxide, carrageenan, gelatin, artificial dyes) and list every carrier we have confirmed.
+5. **Doses with a stated basis.** Each ingredient page explains its dose: published human studies where they exist, daily nutrient needs for vitamins and minerals, and safety limits. Where our dose is below the doses studied, the page says so.
+6. **No disease claims.** All statements are DSHEA structure/function claims, not treatment or cure claims.
+7. **Accountability.** When we change a formulation, we publish the change and the reason.
 
 ## Regulatory framing
 
@@ -399,7 +400,7 @@ ${FDA_DISCLAIMER}
 
 ## Product
 
-ZebraThrive is a three-part supplement system: AM capsules (3 Size 1 HPMC capsules per serving, 90 count), PM capsules (3 Size 1 white HPMC capsules per serving, 90 count), and a Daily Powder (about 6.8 g per day in two scoops). It is formulated for adults living with hypermobile Ehlers-Danlos Syndrome, POTS, or MCAS, with structure/function support for autonomic balance, mast cell stability, and connective tissue, and strict excipient exclusions. It is not intended to diagnose, treat, cure, or prevent any disease.
+ZebraThrive is a three-part supplement system: AM capsules (3 Size 1 HPMC capsules per serving, 90 count), PM capsules (3 Size 1 white HPMC capsules per serving, 90 count), and a Daily Powder (about 6.8 g per day in two scoops). It is built around the sensitivities common in the hEDS, POTS and MCAS community, with every form and dose disclosed and common excipient triggers left out. It may affect blood pressure and heart rate: if yours runs low, you have POTS, or you take blood pressure or heart rate medication, talk to your healthcare provider first. It is not intended to diagnose, treat, cure, or prevent any disease.
 
 ## How preorder works
 
@@ -438,7 +439,7 @@ function llmsRoutesIndex(): string {
   lines.push("Every page on wellnessforzebras.com has a token-efficient Markdown companion at <path>.md. Use these when fetching content for AI-assisted research; they exclude navigation, scripts, and styling.");
   lines.push("");
   lines.push("## Core pages");
-  for (const p of ["the-how", "our-promise", "excipients", "preorder", "contact", "ingredients"]) {
+  for (const p of ["our-promise", "excipients", "preorder", "contact", "ingredients"]) {
     lines.push(`- ${BASE}/${p}.md`);
   }
   lines.push("");

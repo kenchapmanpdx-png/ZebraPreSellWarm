@@ -21,7 +21,7 @@ export default function ProductGrid() {
       benefits: [
         "B vitamins for normal energy metabolism",
         "Methylfolate and B12 for normal methylation",
-        "Copper and manganese, essential minerals that restricted diets can run low on",
+        "Copper and manganese, essential minerals whose main food sources restricted diets often cut",
       ],
       gradient: "from-orange-100/50 to-white/50"
     },

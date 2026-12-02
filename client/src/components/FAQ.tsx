@@ -19,12 +19,12 @@ export default function FAQ() {
     {
       icon: Sparkles,
       question: "What makes ZebraThrive actually different?",
-      answer: "Many supplements focus on adding collagen. Healthy connective tissue depends on a balance between building collagen and breaking it down, and enzymes called MMPs handle the breaking down. We include the cofactors your body uses to build new collagen, plus ingredients studied in lab research for effects on collagen turnover."
+      answer: "Most supplements for our community either add collagen or hide doses inside proprietary blends. ZebraThrive discloses every ingredient's form and dose, lists every excipient we have confirmed, and leaves out the excipients our community most often avoids. Each ingredient page states the evidence level, including when the research is only from lab studies. For collagen, we include vitamin C, which supports normal collagen formation."
     },
     {
       icon: Droplets,
       question: "How should I start taking these if my system is reactive?",
-      answer: "We know our community is highly sensitive, so we designed these for a gradual start. You don't have to start with all three capsules on day one; you can start with a single capsule to give your body a real chance to adjust. With our powder, you can even start with a tiny sprinkle. Starting low and going slow lets you see how your body responds to each step."
+      answer: "We know our community is highly sensitive, so we designed these for a gradual start. You don't have to start with all three capsules on day one; you can start with a single capsule to give your body a real chance to adjust. With our powder, you can even start with a tiny sprinkle. Take each serving with a light meal or snack and a full glass of fluid, take your first serving seated, and keep your usual salt and fluid plan: the powder's sodium (about 130 mg a day) does not replace it. Starting low and going slow lets you see how your body responds to each step."
     },
     {
       icon: Award,
@@ -34,7 +34,7 @@ export default function FAQ() {
     {
       icon: Microscope,
       question: "How do I know these ingredients actually do anything?",
-      answer: "Where human studies exist, we use them to set the dose. Where the evidence is mainly from lab research, we say so on the ingredient page. For each ingredient, we compare the blood levels reached in human studies with the levels used in lab research, and we say on the ingredient page when they do not match. "
+      answer: "Where human studies exist, we use them to set the dose. Where the evidence is mainly from lab research, we say so on the ingredient page. For each ingredient, we compare the blood levels reached in human studies with the levels used in lab research, and we say on the ingredient page when they do not match."
     },
     {
       icon: Clock,
@@ -44,7 +44,7 @@ export default function FAQ() {
     {
       icon: Pill,
       question: "Can I take this with my POTS or MCAS medications?",
-      answer: "We checked every ingredient against seven medications common in POTS and MCAS: metoprolol, propranolol, ivabradine, fludrocortisone, midodrine, hydroxyzine, and famotidine. For most pairs there is no human data at all, which means unknown, not safe. Where there is a signal, it is listed on that ingredient's page. The strongest signal: vitamin C lowered propranolol blood levels in a small study. Taurine, grape seed and quercetin may add to the heart rate or blood pressure effects of beta-blockers and ivabradine, or work against midodrine and fludrocortisone. Famotidine also reduces zinc absorption from zinc carnosine. We generally recommend a 2-hour window between your medications and supplements. For thyroid medication, keep at least 4 hours between it and this formula. For famotidine and zinc, spacing may not be enough. We provide a full ingredient breakdown that you can take directly to your doctor to make sure it fits your specific plan."
+      answer: "We checked every ingredient against seven medications common in POTS and MCAS: metoprolol, propranolol, ivabradine, fludrocortisone, midodrine, hydroxyzine, and famotidine. For most pairs there is no human data at all, which means unknown, not safe. Where there is a signal, it is listed on that ingredient's page. The strongest signal: vitamin C lowered propranolol blood levels in a small study. Taurine, quercetin, grape seed and chlorogenic acid can each lower blood pressure slightly, so together they may add to the effects of beta-blockers, ivabradine, clonidine or guanfacine, or work against midodrine, fludrocortisone or droxidopa. If you take any of these, talk to your healthcare provider first, and in the first two weeks check your standing blood pressure (if your medication raises it) or your heart rate (if it lowers it). Famotidine also reduces zinc absorption from zinc carnosine. We generally recommend a 2-hour window between your medications and supplements. For thyroid medication, keep at least 4 hours between it and this formula. For famotidine and zinc, spacing may not be enough. We provide a full ingredient breakdown that you can take directly to your doctor to make sure it fits your specific plan."
     },
     {
       icon: Sun,
