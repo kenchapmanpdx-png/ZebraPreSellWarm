@@ -4,6 +4,7 @@ import IngredientDetail from "@/components/IngredientDetail";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import NotFound from "./not-found";
+import { OG_CARD_VERSIONS } from "@/data/ogCardVersions";
 
 const slugify = (text: string) =>
     text.split(' (')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -11,6 +12,8 @@ const slugify = (text: string) =>
 export default function IngredientPage() {
     const [, params] = useRoute("/ingredients/:id");
     const id = params?.id;
+    // Card version query (see client/src/data/ogCardVersions.ts).
+    const cardV = id && OG_CARD_VERSIONS[id] ? `?v=${OG_CARD_VERSIONS[id]}` : "";
     const ingredient = id ? ingredients[id] : null;
 
     if (!ingredient || !id) {
@@ -50,8 +53,8 @@ export default function IngredientPage() {
                             marked-up images must be visible on the page. */}
                         <figure className="mb-8 overflow-hidden rounded-2xl border border-[#EBE8E1]/15 bg-[#EBE8E1]">
                             <img
-                                src={`/images/og/${id}-600.webp`}
-                                srcSet={`/images/og/${id}-600.webp 600w, /images/og/${id}.jpg 1200w`}
+                                src={`/images/og/${id}-600.webp${cardV}`}
+                                srcSet={`/images/og/${id}-600.webp${cardV} 600w, /images/og/${id}.jpg${cardV} 1200w`}
                                 sizes="(max-width: 896px) 92vw, 832px"
                                 alt={`${ingredient.name}: ${ingredient.atAGlance.dose}`}
                                 width={1200}

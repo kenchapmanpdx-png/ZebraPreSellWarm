@@ -20,6 +20,7 @@ import { datesFor, isoDateTime } from "./data/pageDates";
 import { buildReferences } from "./data/references";
 import { EXCIPIENT_FAQ } from "./data/excipients";
 import { hubForPath } from "./data/clusterHubs";
+import { OG_CARD_VERSIONS } from "./data/ogCardVersions";
 
 const BASE = "https://www.wellnessforzebras.com";
 const BRAND_NAME = "ZebraThrive";
@@ -29,7 +30,10 @@ const HERO_IMAGE = `${BASE}/images/zebrathrive-bottles-og.jpg`;
 // from the ingredient's name, form and dose. Declared as both og:image and
 // Article.image (Google reads either as the thumbnail source) and rendered
 // visibly on the page in the "Where X fits" block.
-const ingredientImage = (slug: string) => `${BASE}/images/og/${slug}.jpg`;
+// ?v=<hash> (client/src/data/ogCardVersions.ts) gives a regenerated card a
+// new URL: /images is served as immutable, and social platforms cache by URL.
+const ingredientImage = (slug: string) =>
+  `${BASE}/images/og/${slug}.jpg${OG_CARD_VERSIONS[slug] ? `?v=${OG_CARD_VERSIONS[slug]}` : ""}`;
 // Per-page dates (datePublished, dateModified, lastReviewed) come from
 // client/src/data/pageDates.ts, the same source as the sitemap and the
 // visible "Last updated" line.

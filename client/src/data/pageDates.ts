@@ -42,7 +42,7 @@ export const SITE_LAUNCH = "2026-05-10";
 // 2026-11-07: JSON-LD dates carry time + offset; isPartOf -> WebSite;
 // citation headlines.
 // 2026-11-14: citation authors as Person/Organization (schema.org validation).
-// 2026-12-02: reference links separated in page text.
+// 2026-12-02: share cards regenerated from v9.0 data (versioned URLs); reference links separated in page text.
 export const INGREDIENT_TEMPLATE_CHANGED = "2026-12-02";
 
 // JSON-LD / article:* times. Google's Rich Results Test flags date-only values
