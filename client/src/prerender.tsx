@@ -25,7 +25,7 @@ import { OG_CARD_VERSIONS } from "./data/ogCardVersions";
 const BASE = "https://www.wellnessforzebras.com";
 const BRAND_NAME = "ZebraThrive";
 const LOGO = `${BASE}/zebra-logo.svg`;
-const HERO_IMAGE = `${BASE}/images/zebrathrive-bottles-og.jpg`;
+const HERO_IMAGE = `${BASE}/images/zebrathrive-bottles-og-v2.jpg`;
 // Per-ingredient 1200x630 card (client/public/images/og/<slug>.jpg), generated
 // from the ingredient's name, form and dose. Declared as both og:image and
 // Article.image (Google reads either as the thumbnail source) and rendered
