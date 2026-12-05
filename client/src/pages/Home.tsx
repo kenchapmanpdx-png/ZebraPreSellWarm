@@ -70,12 +70,13 @@ export default function Home() {
           <WhyZebraMascot />
         </div>
 
-        {/* 2. QUALITY STANDARDS - Moved above the Ava story so manufacturing
-                  credibility lands before the emotional appeal. */}
-        <QualityStandards />
-
-        {/* 3. OUR STORY - Ken & Ava (Heart of the brand) */}
+        {/* 2. OUR STORY - Ken & Ava. Placed right after the hero so the
+                  founder story answers "why trust them" before the
+                  manufacturing detail. */}
         <OurStory />
+
+        {/* 3. QUALITY STANDARDS - manufacturing integrity */}
+        <QualityStandards />
 
         {/* 3.5. EXCLUSIONS - what's NOT in the formula. */}
         <ExclusionsBlock />
