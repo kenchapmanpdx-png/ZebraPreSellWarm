@@ -71,7 +71,7 @@ export default function FAQ() {
     <section id="faq" aria-labelledby="faq-heading" className="bg-[#F2F0EA] px-5 md:px-8 py-24 md:py-36 scroll-mt-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="max-w-6xl mx-auto">
-        <div className="mb-14 max-w-3xl">
+        <div data-reveal className="mb-14 max-w-3xl">
           <h2 id="faq-heading" className="zt-h2 font-serif font-bold text-[#3D3733]">
             Common questions about <span className="text-[#B36B4D] italic font-normal">ZebraThrive</span>
           </h2>
@@ -83,13 +83,13 @@ export default function FAQ() {
         {/* Native details/summary (2026-11-01 audit G1): every answer ships in
             the prerendered HTML and works without JavaScript. Safety and
             dosing copy: motion-exempt, static. All closed by default. */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 items-start">
+        <div data-reveal-stagger="70" className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 items-start">
           {faqs.map((faq, index) => {
             const Icon = faq.icon;
             return (
+              <div key={index} data-reveal>
               <details
-                key={index}
-                className="group rounded-[var(--radius-card)] border border-[color:var(--zt-line-2)] bg-[#FBF9F5] transition-[border-color,box-shadow] duration-300 ease-brand open:border-[color:var(--zt-line-control)] open:shadow-[var(--zt-shadow-md)]"
+                className="zt-lift group rounded-[var(--radius-card)] border border-[color:var(--zt-line-2)] bg-[#FBF9F5] transition-[border-color,box-shadow] duration-300 ease-brand open:border-[color:var(--zt-line-control)] open:shadow-[var(--zt-shadow-md)]"
               >
                 <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-3 px-5 sm:px-6 py-5 text-left text-[#3D3733] [&::-webkit-details-marker]:hidden">
                   <h3 className="m-0 flex w-full items-start gap-4 font-serif text-base md:text-lg font-bold leading-snug text-inherit">
@@ -104,6 +104,7 @@ export default function FAQ() {
                   {faq.answer}
                 </div>
               </details>
+              </div>
             );
           })}
         </div>

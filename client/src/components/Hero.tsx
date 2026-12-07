@@ -110,6 +110,21 @@ export default function Hero() {
 
   const rotating = motionOK && !done;
 
+  // Magnetic primary CTA (hero only, fine pointer, full motion): the button
+  // leans up to 6px toward the cursor and springs back on leave.
+  const magnetic = {
+    onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (!motionOK || e.pointerType !== 'mouse') return;
+      const r = e.currentTarget.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width - 0.5) * 12;
+      const y = ((e.clientY - r.top) / r.height - 0.5) * 8;
+      e.currentTarget.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    },
+    onPointerLeave: (e: React.PointerEvent<HTMLButtonElement>) => {
+      e.currentTarget.style.transform = '';
+    },
+  };
+
   return (
     <section
       aria-labelledby="hero-heading"
@@ -120,20 +135,20 @@ export default function Hero() {
         {/* LEFT: promise, BLUF, the one action. Static: the H1 is an LCP candidate. */}
         <div className="md:col-span-6">
           <h1 id="hero-heading" className="zt-h1 font-serif font-bold text-[#3D3733]">
-            <span className="block">Daily Nutrients, Built </span>
-            <span className="block text-[#B36B4D] italic font-normal">for Sensitive Systems</span>
+            <span className="block zt-in">Daily Nutrients, Built </span>
+            <span className="block zt-in text-[#B36B4D] italic font-normal" style={{ "--in": "140ms" } as React.CSSProperties}>for Sensitive Systems</span>
           </h1>
           {/* BLUF: names the brand and what it is in the first 60 words of
               the page (handbook §3, §25). Phrasing reused from the
               Organization description and footer, no new claims. */}
-          <p className="zt-lead mt-6 max-w-[36rem] text-[#5D5752]">
+          <p className="zt-lead zt-in mt-6 max-w-[36rem] text-[#5D5752]" style={{ "--in": "300ms" } as React.CSSProperties}>
             ZebraThrive is a three-part supplement system (AM capsules, PM capsules and Daily Powder)
             made for the EDS, POTS and MCAS (zebra) community, with every ingredient form and dose
             disclosed and every confirmed excipient listed.
           </p>
 
           {/* CTA group: motion-exempt zone (form, error, benefits). */}
-          <div className="mt-10 max-w-[34rem]">
+          <div className="zt-in mt-10 max-w-[34rem]" style={{ "--in": "460ms" } as React.CSSProperties}>
             <div className="flex items-center gap-2">
               <p className="font-serif font-bold text-[#3D3733] text-2xl md:text-[1.75rem] leading-tight">
                 <span>Wellness for the </span>
@@ -193,7 +208,7 @@ export default function Hero() {
                   required
                   className="min-h-[52px] w-full flex-1 rounded-full border border-[color:var(--zt-line-control)] bg-[#FBF9F5] px-6 text-base text-[#3D3733] placeholder:text-[#6B655F] transition-[border-color,box-shadow] duration-300 ease-brand focus:outline-none focus:border-[#8F5238] focus:ring-2 focus:ring-[#B36B4D]/30"
                 />
-                <button type="submit" disabled={isSubmitting} className="btn-primary min-h-[52px]">
+                <button type="submit" disabled={isSubmitting} className="btn-primary min-h-[52px]" {...magnetic}>
                   {isSubmitting ? "Joining..." : "Join the Waitlist"}
                   <ArrowRight size={16} aria-hidden="true" className="btn-arrow" />
                 </button>
@@ -216,11 +231,11 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* RIGHT: product image. Static at its final size and position (LCP);
-            the only page-load motion is a 16px transform settle (DESIGN.md
-            motion_moment), never opacity. */}
-        <figure className="md:col-span-6 zt-settle">
-          <div className="overflow-hidden rounded-[var(--radius-media)] bg-[#F2F0EA] shadow-[var(--zt-shadow-lg)]">
+        {/* RIGHT: product image (LCP on desktop). Frame opens with a clip +
+            settle on load (never opacity), then the photo drifts and zooms
+            as the hero scrolls away. */}
+        <figure className="md:col-span-6">
+          <div className="zt-hero-frame zt-hero-drift [overflow:clip] rounded-[var(--radius-media)] bg-[#F2F0EA] shadow-[var(--zt-shadow-lg)]">
             <img
               src={heroProductImage}
               srcSet={`${heroProductImage800} 800w, ${heroProductImage} 1388w`}

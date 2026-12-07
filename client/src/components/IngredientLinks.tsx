@@ -25,7 +25,7 @@ export default function IngredientLinks() {
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16">
         <div className="md:col-span-4">
-          <h2 id="ingredient-index-heading" className="zt-h2 font-serif font-bold text-[#3D3733]">
+          <h2 id="ingredient-index-heading" data-reveal="left" className="zt-h2 font-serif font-bold text-[#3D3733]">
             Every ingredient, documented
           </h2>
           <p className="mt-5 max-w-[24rem] text-lg leading-relaxed text-[#5D5752]">
@@ -37,9 +37,9 @@ export default function IngredientLinks() {
           </Link>
         </div>
         {/* Crawlable index: plain links in columns, read top to bottom. */}
-        <ul className="md:col-span-8 columns-2 lg:columns-3 gap-x-10 border-t border-[color:var(--zt-line-2)] pt-4">
+        <ul data-reveal-stagger="28" className="md:col-span-8 columns-2 lg:columns-3 gap-x-10 border-t border-[color:var(--zt-line-2)] pt-4">
           {items.map((it) => (
-            <li key={it.slug} className="break-inside-avoid" lang="en">
+            <li key={it.slug} data-reveal="fade" className="break-inside-avoid" lang="en">
               <Link
                 href={`/ingredients/${it.slug}`}
                 className="flex min-h-[44px] items-center border-b border-[color:var(--zt-line)] py-2 text-[0.9375rem] font-medium [hyphens:auto] [overflow-wrap:anywhere] text-[#3D3733] transition-colors duration-300 ease-brand hover:text-[#8F5238]"

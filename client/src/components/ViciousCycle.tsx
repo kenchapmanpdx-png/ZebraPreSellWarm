@@ -128,8 +128,8 @@ export default function ViciousCycle() {
           scrollTrigger: {
             trigger: root,
             start: 'top top',
-            // Peak section cap: 2 viewports of scroll (Playbook §41.1, C1). Was 4800px.
-            end: '+=200%',
+            // Peak section: 3 viewports of scroll (Playbook C1 peak cap). Was 4800px.
+            end: '+=300%',
             pin: true,
             scrub: 1,
             anticipatePin: 1,

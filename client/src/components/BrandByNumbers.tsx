@@ -1,9 +1,12 @@
 /* client/src/components/BrandByNumbers.tsx
  *
- * Four disclosed facts as a ruled ledger. Static on purpose: these are trust
- * figures, so no count-up (Playbook D29) and no big-number stat-band layout
- * (§20.0 #4). Real values render in the prerendered HTML.
+ * Four disclosed facts as a ruled ledger. Real values render in the
+ * prerendered HTML. Under full motion, rows slide in and numbers count up
+ * once as each row enters (owner's call; Playbook D29 would keep trust
+ * figures static, recorded in DESIGN.md).
  */
+import { useEffect, useRef, useState } from "react";
+import { useMotionOK } from "@/hooks/useMotionOK";
 
 const stats = [
   {
@@ -33,11 +36,55 @@ const stats = [
 ];
 
 export default function BrandByNumbers() {
+  const listRef = useRef<HTMLUListElement>(null);
+  const motionOK = useMotionOK();
+  const [counts, setCounts] = useState<number[]>(stats.map((s) => s.target));
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !motionOK || typeof IntersectionObserver === "undefined") {
+      setCounts(stats.map((s) => s.target));
+      return;
+    }
+    if (list.getBoundingClientRect().top < window.innerHeight) return; // already on screen: keep real values
+    setCounts(stats.map(() => 0));
+    const run = (idx: number) => {
+      const target = stats[idx].target;
+      if (!target) return;
+      const start = performance.now();
+      const dur = 1400;
+      const tick = (now: number) => {
+        const t = Math.min((now - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - t, 4);
+        setCounts((prev) => {
+          const next = [...prev];
+          next[idx] = Math.round(target * eased);
+          return next;
+        });
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const idx = Number((e.target as HTMLElement).dataset.idx);
+          window.setTimeout(() => run(idx), 150);
+          io.unobserve(e.target);
+        });
+      },
+      { threshold: 0.4 }
+    );
+    list.querySelectorAll("[data-idx]").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [motionOK]);
+
   return (
     <section id="by-the-numbers" aria-labelledby="numbers-heading" className="bg-[#F2F0EA] px-5 md:px-8 py-24 md:py-32">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16">
         <div className="md:col-span-5">
-          <h2 id="numbers-heading" className="zt-h2 font-serif font-bold text-[#3D3733]">
+          <h2 id="numbers-heading" data-reveal="left" className="zt-h2 font-serif font-bold text-[#3D3733]">
             Built on stated evidence, lot checks and{' '}
             <span className="text-[#B36B4D] italic font-normal">disclosed excipients</span>.
           </h2>
@@ -46,11 +93,11 @@ export default function BrandByNumbers() {
           </p>
         </div>
 
-        <ul className="md:col-span-7 border-t border-[color:var(--zt-line-2)]">
-          {stats.map((s) => (
-            <li key={s.label} className="grid grid-cols-[6.5rem_1fr] sm:grid-cols-[9rem_1fr] gap-x-6 border-b border-[color:var(--zt-line-2)] py-7">
+        <ul ref={listRef} data-reveal-stagger="130" className="md:col-span-7 border-t border-[color:var(--zt-line-2)]">
+          {stats.map((s, i) => (
+            <li key={s.label} data-idx={i} data-reveal="right" className="grid grid-cols-[6.5rem_1fr] sm:grid-cols-[9rem_1fr] gap-x-6 border-b border-[color:var(--zt-line-2)] py-7">
               <p className="font-serif font-bold leading-none tracking-[-0.03em] text-[#3D3733] text-[2.75rem] sm:text-[3.5rem]">
-                {s.target}
+                <span className="tabular-nums">{counts[i]}</span>
                 {s.suffix && <span className="text-[#8F5238] italic font-medium text-[0.5em] tracking-normal">{s.suffix}</span>}
               </p>
               <div>

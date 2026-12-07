@@ -11,7 +11,9 @@ import { useEffect, useState } from "react";
 export type MotionPref = "system" | "reduce" | "full";
 
 const readFlag = () =>
-  typeof document !== "undefined" && document.documentElement.dataset.motion === "full";
+  typeof document !== "undefined" &&
+  document.documentElement.dataset.motion === "full" &&
+  document.documentElement.dataset.tier !== "c";
 
 export function useMotionOK(): boolean {
   const [ok, setOk] = useState(false);

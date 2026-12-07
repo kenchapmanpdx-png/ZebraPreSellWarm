@@ -216,25 +216,77 @@
 
 /* ---- MOTION (only when <html data-motion="full">; set by /js/motion-pref.js) ---- */
 
+/* Expressive entrance curve for reveals (still a decelerate family). */
+:root { --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* ---- Scroll reveals (useReveal). Start class only ever added by JS. ---- */
+html[data-motion="full"]:not([data-tier="c"]) [data-reveal] {
+  transition: opacity 550ms var(--ease-out-expo), transform 900ms var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+html[data-motion="full"]:not([data-tier="c"]) [data-reveal].zt-pre { opacity: 0; transform: translateY(32px); }
+html[data-motion="full"]:not([data-tier="c"]) [data-reveal="left"].zt-pre { transform: translateX(-40px); }
+html[data-motion="full"]:not([data-tier="c"]) [data-reveal="right"].zt-pre { transform: translateX(40px); }
+html[data-motion="full"]:not([data-tier="c"]) [data-reveal="scale"].zt-pre { transform: translateY(24px) scale(0.94); }
+html[data-motion="full"]:not([data-tier="c"]) [data-reveal="fade"].zt-pre { transform: none; }
+html[data-motion="full"]:not([data-tier="c"]) [data-reveal="line"].zt-pre { opacity: 1; transform: scaleX(0); }
+[data-reveal="line"] { transform-origin: left center; }
+
+/* ---- Hero load sequence (the page's motion_moment, <=1.3s). CSS only, runs
+   before hydration. Text starts at 0.1 opacity, never 0, so LCP is recorded
+   at first paint (scroll guide F-15). ---- */
+html[data-motion="full"]:not([data-tier="c"]) .zt-in { animation: zt-in 1000ms var(--ease-out-expo) both; animation-delay: var(--in, 0ms); }
+@keyframes zt-in { from { opacity: 0.1; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+html[data-motion="full"]:not([data-tier="c"]) .zt-hero-frame { animation: zt-frame 1300ms var(--ease-out-expo) 100ms both; }
+@keyframes zt-frame { from { transform: translateY(24px); } to { transform: none; } }
+/* Photo opens inside its frame on load (clip on the img, so the frame keeps its shadow). */
+html[data-motion="full"]:not([data-tier="c"]) .zt-hero-drift img { animation: zt-img-open 1300ms var(--ease-out-expo) 150ms both; }
+@keyframes zt-img-open { from { clip-path: inset(7% 7% 7% 7% round 28px); } to { clip-path: inset(0 round 0px); } }
+
+/* Hero photo drifts and slowly zooms as the hero scrolls away (after LCP). */
+@supports (animation-timeline: view()) {
+  html[data-motion="full"]:not([data-tier="c"]) .zt-hero-drift img {
+    animation: zt-img-open 1300ms var(--ease-out-expo) 150ms both, zt-hero-drift linear both;
+    animation-duration: 1300ms, 1ms;
+    animation-timeline: auto, view();
+    animation-range: normal, exit 0% exit 100%;
+  }
+  /* Founder quote card floats at its own speed (scroll-linked, no loop). */
+  @media (min-width: 768px) {
+    html[data-motion="full"]:not([data-tier="c"]) .zt-float {
+      animation: zt-float linear both; animation-duration: 1ms;
+      animation-timeline: view(); animation-range: cover;
+    }
+  }
+}
+@keyframes zt-hero-drift { from { transform: none; } to { transform: translateY(5%) scale(1.12); } }
+@keyframes zt-float { from { transform: translateY(56px); } to { transform: translateY(-56px); } }
+
+/* Hover lift for cards (fine pointers only, §5.1 elevation rules). */
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="full"]:not([data-tier="c"]) .zt-lift { transition: transform 400ms var(--ease-out-expo), box-shadow 400ms var(--ease-out-expo), border-color 300ms var(--ease); }
+  html[data-motion="full"]:not([data-tier="c"]) .zt-lift:hover { transform: translateY(-4px); box-shadow: var(--zt-shadow-lg); }
+}
+
 /* motion_moment: hero product frame settles. Transform only, never opacity (LCP). */
-html[data-motion="full"] .zt-settle { animation: zt-settle 900ms var(--ease) both; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-settle { animation: zt-settle 900ms var(--ease) both; }
 @keyframes zt-settle { from { transform: translateY(16px) scale(1.02); } to { transform: none; } }
 
 /* Hero rotating word: short rise inside its own line, transform only. */
-html[data-motion="full"] .zt-word-in { animation: zt-word-rise 450ms var(--ease) both; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-word-in { animation: zt-word-rise 450ms var(--ease) both; }
 @keyframes zt-word-rise { from { transform: translateY(0.45em); } to { transform: none; } }
 
 /* Signature: Zebra statement word reveal. Unpinned, opacity only (41.3.2 adapted). */
 @supports (animation-timeline: view()) {
-  html[data-motion="full"] .zt-words { view-timeline-name: --zt-words; }
-  html[data-motion="full"] .zt-words .w {
+  html[data-motion="full"]:not([data-tier="c"]) .zt-words { view-timeline-name: --zt-words; }
+  html[data-motion="full"]:not([data-tier="c"]) .zt-words .w {
     animation: zt-word linear both;
     animation-duration: 1ms;
     animation-timeline: --zt-words;
     animation-range: cover calc(10% + var(--i) * 2.2%) cover calc(20% + var(--i) * 2.2%);
   }
   /* Supporting: founder photo opens, then drifts inside its frame (41.3.14). */
-  html[data-motion="full"] .zt-reveal {
+  html[data-motion="full"]:not([data-tier="c"]) .zt-reveal {
     animation: zt-reveal linear both;
     animation-duration: 1ms;
     animation-timeline: view();
@@ -242,8 +294,8 @@ html[data-motion="full"] .zt-word-in { animation: zt-word-rise 450ms var(--ease)
   }
   /* overflow: clip, not hidden: a hidden-overflow frame becomes the scroll
      container and the photo's view() timeline would never move (guide F-44). */
-  html[data-motion="full"] .zt-drift { overflow: clip; }
-  html[data-motion="full"] .zt-drift img {
+  html[data-motion="full"]:not([data-tier="c"]) .zt-drift { overflow: clip; }
+  html[data-motion="full"]:not([data-tier="c"]) .zt-drift img {
     animation: zt-drift linear both;
     animation-duration: 1ms;
     animation-timeline: view();
@@ -252,8 +304,8 @@ html[data-motion="full"] .zt-word-in { animation: zt-word-rise 450ms var(--ease)
 }
 @keyframes zt-word { from { opacity: 0.18; } to { opacity: 1; } }
 @keyframes zt-reveal { from { clip-path: inset(10% 8% 10% 8% round 24px); } to { clip-path: inset(0 round 24px); } }
-/* ±5% travel at 1.12: s >= 1 + 2n holds (scroll guide F-14) */
-@keyframes zt-drift { from { transform: translateY(-5%) scale(1.12); } to { transform: translateY(5%) scale(1.12); } }
+/* ±7% travel at 1.16: s >= 1 + 2n holds (scroll guide F-14) */
+@keyframes zt-drift { from { transform: translateY(-7%) scale(1.16); } to { transform: translateY(7%) scale(1.16); } }
 
 /* ---- Mobile base + horizontal-overflow safety net ---- */
 /* Stop iOS from auto-inflating text after rotation. */

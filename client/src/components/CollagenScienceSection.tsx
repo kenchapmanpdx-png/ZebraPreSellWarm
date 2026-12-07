@@ -1,5 +1,5 @@
 /* client/src/components/CollagenScienceSection.tsx */
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield,
@@ -231,16 +231,16 @@ export default function CollagenScienceSection() {
       {/* SECTION 2: DARK BAND - "11 research areas" intro + index of the four groups */}
       <section aria-labelledby="formula-heading" className="bg-[#0F2A22] px-5 md:px-8 py-24 md:py-32">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 id="formula-heading" className="zt-h2 zt-on-dark font-serif font-bold text-[#FBF9F5]">
+          <h2 id="formula-heading" data-reveal className="zt-h2 zt-on-dark font-serif font-bold text-[#FBF9F5]">
             One system drawing on 11 areas of research, <span className="text-[#D4A373] italic font-normal">each labeled by evidence</span>
           </h2>
-          <p className="mt-6 mx-auto max-w-2xl text-lg md:text-xl leading-relaxed text-white/80">
+          <p data-reveal style={{ "--d": "140ms" } as React.CSSProperties} className="mt-6 mx-auto max-w-2xl text-lg md:text-xl leading-relaxed text-white/80">
             Rather than focusing on one thing, the formula draws on research in several areas, from collagen formation and energy metabolism to the gut lining, organized into four clusters. Where that research is lab-only, we say so; the human evidence for each ingredient is on its page.
           </p>
 
-          <ul className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <ul data-reveal-stagger="90" className="mt-10 flex flex-wrap items-center justify-center gap-3">
             {clusters.map((c) => (
-              <li key={c.id}>
+              <li key={c.id} data-reveal="scale">
                 <a
                   href={`#cluster-${c.id}`}
                   className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/25 px-5 text-sm font-semibold text-white/90 transition-[border-color,background-color] duration-300 ease-brand hover:border-white/60 hover:bg-white/[0.06]"
@@ -263,7 +263,7 @@ export default function CollagenScienceSection() {
 
             return (
               <div key={cluster.id} id={`cluster-${cluster.id}`} className="scroll-mt-28">
-                <div className="mb-8 pb-6 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-10 items-end border-b border-[color:var(--zt-line-2)]">
+                <div data-reveal className="mb-8 pb-6 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-10 items-end border-b border-[color:var(--zt-line-2)]">
                   <h3 className="md:col-span-6 zt-h3 font-serif font-bold text-[#3D3733] !text-[clamp(1.5rem,1.4vw+1rem,2.25rem)]">
                     {cluster.title}
                   </h3>
@@ -272,14 +272,14 @@ export default function CollagenScienceSection() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 items-start">
+                <div data-reveal-stagger="110" className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 items-start">
                   {clusterPathways.map((pathway) => {
                     const open = expandedSection === pathway.id;
                     const panelId = `pathway-panel-${pathway.id}`;
                     return (
+                    <div key={pathway.id} data-reveal>
                     <div
-                      key={pathway.id}
-                      className={`rounded-[var(--radius-card)] border bg-[#FBF9F5] transition-[border-color,box-shadow] duration-300 ease-brand ${
+                      className={`zt-lift rounded-[var(--radius-card)] border bg-[#FBF9F5] transition-[border-color,box-shadow] duration-300 ease-brand ${
                         open ? "border-[color:var(--zt-line-control)] shadow-[var(--zt-shadow-md)]" : "border-[color:var(--zt-line-2)] hover:border-[color:var(--zt-line-control)]"
                       }`}
                     >
@@ -373,6 +373,7 @@ export default function CollagenScienceSection() {
                           </motion.div>
                         )}
                       </AnimatePresence>
+                    </div>
                     </div>
                     );
                   })}

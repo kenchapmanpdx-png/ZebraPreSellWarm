@@ -23,10 +23,10 @@ export default function WhyZebraMascot() {
     >
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16">
         <div className="md:col-span-4">
-          <h2 id="why-zebra-heading" className="zt-h2 font-serif font-bold text-[#3D3733]">
+          <h2 id="why-zebra-heading" data-reveal="left" className="zt-h2 font-serif font-bold text-[#3D3733]">
             Why <span className="text-[#0F2A22] italic">"Zebra"</span>?
           </h2>
-          <p className="mt-5 text-lg text-[#5D5752] max-w-[24rem]">
+          <p data-reveal="left" style={{ "--d": "120ms" } as CSSProperties} className="mt-5 text-lg text-[#5D5752] max-w-[24rem]">
             The Zebra is the mascot for <span className="font-bold text-[#3D3733]">rare conditions</span>.
           </p>
         </div>
@@ -51,7 +51,7 @@ export default function WhyZebraMascot() {
               </span>
             ))}
           </blockquote>
-          <p className="mt-8 font-serif text-xl md:text-2xl italic text-[#8F5238]">
+          <p data-reveal className="mt-8 font-serif text-xl md:text-2xl italic text-[#8F5238]">
             We see you.
           </p>
         </div>

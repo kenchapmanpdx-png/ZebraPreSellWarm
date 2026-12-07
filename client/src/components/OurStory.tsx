@@ -7,6 +7,7 @@
  */
 import { ArrowRight, Heart } from "lucide-react";
 import { Link } from "wouter";
+import type { CSSProperties } from "react";
 
 const extLink = "zt-link";
 
@@ -17,22 +18,22 @@ export default function OurStory() {
 
         {/* A: heading + the story */}
         <div className="md:col-start-7 md:col-span-6 md:row-start-1">
-          <h2 id="story-heading" className="zt-h2 font-serif font-bold text-[#3D3733]">
+          <h2 id="story-heading" data-reveal className="zt-h2 font-serif font-bold text-[#3D3733]">
             Why ZebraThrive <span className="text-[#B36B4D] italic font-normal">exists</span>.
           </h2>
 
-          <div className="mt-8 space-y-6 text-lg leading-relaxed text-[#5D5752] max-w-[38rem]">
-            <p className="font-serif text-2xl md:text-[1.75rem] leading-snug text-[#3D3733]">
+          <div data-reveal-stagger="110" className="mt-8 space-y-6 text-lg leading-relaxed text-[#5D5752] max-w-[38rem]">
+            <p data-reveal className="font-serif text-2xl md:text-[1.75rem] leading-snug text-[#3D3733]">
               Behind every bottle is a deeper purpose and her name is Ava.
             </p>
-            <p>
+            <p data-reveal>
               Ava is my daughter. She lives with scoliosis,{" "}
               <a href="https://www.ehlers-danlos.com/heds-diagnostic-checklist/" target="_blank" rel="noopener noreferrer" className={extLink}>hEDS</a>,{" "}
               <a href="https://www.dysautonomiainternational.org/page.php?ID=30" target="_blank" rel="noopener noreferrer" className={extLink}>POTS</a>, and{" "}
               <a href="https://tmsforacure.org/overview/mast-cell-activation-syndromes/" target="_blank" rel="noopener noreferrer" className={extLink}>MCAS</a>.
               {" "}Mostly invisible conditions that shape her daily life, from chronic pain and subluxating joints to extreme fatigue.
             </p>
-            <p>
+            <p data-reveal>
               ZebraThrive wasn't born in a boardroom. It was born from my relentless search for something she could actually tolerate. Built to be tolerable and carefully checked, not a quick fix.
             </p>
           </div>
@@ -41,7 +42,7 @@ export default function OurStory() {
         {/* PHOTO: mobile sits mid-story; desktop spans both rows on the left. */}
         <div className="md:col-start-1 md:col-span-6 md:row-start-1 md:row-span-2 md:self-center">
           <figure className="relative pl-3 pt-3 md:pl-5 md:pt-5">
-            <div aria-hidden="true" className="absolute left-0 top-0 right-3 bottom-3 md:right-5 md:bottom-5 rounded-[var(--radius-media)] border border-[#B36B4D]/30" />
+            <div aria-hidden="true" data-reveal="fade" className="absolute left-0 top-0 right-3 bottom-3 md:right-5 md:bottom-5 rounded-[var(--radius-media)] border border-[#B36B4D]/30" />
             <div className="zt-reveal relative rounded-[var(--radius-media)]">
               <div className="zt-drift aspect-[3/2] overflow-hidden rounded-[var(--radius-media)] bg-[#DED9D0]">
                 <img
@@ -59,7 +60,7 @@ export default function OurStory() {
             </div>
 
             {/* Quote card: overlaps the photo corner on desktop, sits below it on phones. Static. */}
-            <blockquote className="relative mx-auto mt-6 w-[92%] max-w-[340px] rounded-[var(--radius-card)] bg-[#FBF9F5] p-6 shadow-[var(--zt-shadow-md)] md:absolute md:mt-0 md:-bottom-10 md:-right-6 md:w-[70%] md:max-w-[300px]">
+            <blockquote className="zt-float relative mx-auto mt-6 w-[92%] max-w-[340px] rounded-[var(--radius-card)] bg-[#FBF9F5] p-6 shadow-[var(--zt-shadow-md)] md:absolute md:mt-0 md:-bottom-10 md:-right-6 md:w-[70%] md:max-w-[300px]">
               <p className="font-serif italic text-base md:text-lg leading-relaxed text-[#3D3733]">
                 "If it's not good enough for Ava, it's not good enough for you. And it's not going in."
               </p>
@@ -70,11 +71,11 @@ export default function OurStory() {
 
         {/* B: close + action */}
         <div className="md:col-start-7 md:col-span-6 md:row-start-2">
-          <p className="max-w-[38rem] text-lg font-bold leading-relaxed text-[#3D3733]">
+          <p data-reveal className="max-w-[38rem] text-lg font-bold leading-relaxed text-[#3D3733]">
             We couldn't find what she needed. So we created it. A system designed to be tolerable and honest about what's inside.
           </p>
 
-          <div className="mt-10 flex flex-col gap-10">
+          <div data-reveal style={{ "--d": "150ms" } as CSSProperties} className="mt-10 flex flex-col gap-10">
             <Link href="/ingredients" className="btn-secondary group self-start w-full sm:w-auto">
               Explore Our Ingredients
               <ArrowRight size={16} className="btn-arrow" aria-hidden="true" />

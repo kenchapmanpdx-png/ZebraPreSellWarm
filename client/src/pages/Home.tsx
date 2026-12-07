@@ -10,6 +10,7 @@ import Footer from '@/components/Footer';
 import FloatingCTA from '@/components/FloatingCTA';
 import BrandByNumbers from '@/components/BrandByNumbers';
 import IngredientLinks from '@/components/IngredientLinks';
+import { useReveal } from '@/hooks/useReveal';
 
 // Direct imports - these were lazy-loaded but the prerender engine ships
 // the Suspense fallback (empty div) for them, so 8 FAQs, the Collagen
@@ -21,6 +22,9 @@ import QualityStandards from '@/components/QualityStandards';
 import FAQ from '@/components/FAQ';
 
 export default function Home() {
+  // Scroll reveals for every [data-reveal] on the page (hidden only by JS, only below the fold).
+  useReveal();
+
   // Focus the hero email input when navigating with #hero-waitlist-email hash
   // (e.g., 'Reserve the Full System' CTA on the ProductGrid)
   useEffect(() => {

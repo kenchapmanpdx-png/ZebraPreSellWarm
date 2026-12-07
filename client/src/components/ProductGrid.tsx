@@ -7,6 +7,7 @@
  */
 import { ArrowRight, Sun, Moon, Droplets } from "lucide-react";
 import { Link } from "wouter";
+import type { CSSProperties } from "react";
 
 export default function ProductGrid() {
   const products = [
@@ -53,18 +54,18 @@ export default function ProductGrid() {
       <div className="max-w-7xl mx-auto">
         {/* Header: claim left, scope note right */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-16 items-end">
-          <h2 id="system-heading" className="md:col-span-7 zt-h2 font-serif font-bold text-[#3D3733]">
+          <h2 id="system-heading" data-reveal className="md:col-span-7 zt-h2 font-serif font-bold text-[#3D3733]">
             How the AM capsules, PM capsules and Daily Powder <span className="text-[#B36B4D] italic font-normal">work together</span>
           </h2>
-          <p className="md:col-span-5 text-lg leading-relaxed text-[#5D5752]">
+          <p data-reveal style={{ "--d": "140ms" } as CSSProperties} className="md:col-span-5 text-lg leading-relaxed text-[#5D5752]">
             AM capsules, PM capsules, and the Daily Powder are designed to be taken together and are not sold separately.
           </p>
         </div>
 
         {/* The day, in three rows. Ingredient copy: motion-exempt, static. */}
-        <ol className="mt-14 border-t border-[color:var(--zt-line-2)]">
+        <ol data-reveal-stagger="160" className="mt-14 border-t border-[color:var(--zt-line-2)]">
           {products.map((product) => (
-            <li key={product.id} className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10 border-b border-[color:var(--zt-line-2)] py-10 md:py-12">
+            <li key={product.id} data-reveal className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10 border-b border-[color:var(--zt-line-2)] py-10 md:py-12">
               <div className="md:col-span-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#B36B4D]/10 text-[#8F5238]" aria-hidden="true">
                   {product.icon}
@@ -91,7 +92,7 @@ export default function ProductGrid() {
         </ol>
 
         {/* Single unified CTA for the full system */}
-        <div className="mt-14 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-8">
+        <div data-reveal className="mt-14 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-8">
           <Link href="/#hero-waitlist-email" className="btn-primary group">
             Reserve the Full System
             <ArrowRight size={16} className="btn-arrow" aria-hidden="true" />

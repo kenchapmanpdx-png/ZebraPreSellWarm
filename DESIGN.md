@@ -16,11 +16,11 @@ seed:
   neutral_base:   warm greige, 5 tones: #F2F0EA / #EBE8E1 / #DED9D0 / #5D5752 / #3D3733
   grid_system:    editorial asymmetry, 12 col, split hero
   motion_easing:  --ease-decelerate cubic-bezier(0, 0, 0.2, 1)
-  motion_moment:  hero product frame settles (translateY 16px -> 0, scale 1.02 -> 1, 900ms, no opacity, CSS only)
+  motion_moment:  hero load sequence: headline lines, sub and form rise in (opacity from 0.1, never 0), photo opens inside its frame; <=1.3s, CSS only
   texture:        grain 4% multiply, fixed, over fixed chrome (z 390), pointer-events none
   color_strategy: restrained (copper <=10% of surface)
   variance:       5
-  motion_level:   3
+  motion_level:   7 (owner request 2026-12-06: more motion; all of it behind the footer switch and tier C)
   density:        4
   motion_exempt_zones:
     - hero form, its error and benefit list
@@ -33,10 +33,15 @@ seed:
   stage:          staging (Vercel preview)
   eyebrow:        off. One kicker kept as a brand device: none on homepage sections
   signature_scroll:
-    - ViciousCycle pinned scrub (existing, kept; desktop + fine pointer only)
+    - ViciousCycle pinned scrub (existing, kept; desktop only; 300% peak pin)
     - Zebra statement word reveal (41.3.2 adapted: CSS view-timeline, unpinned, opacity only)
   supporting_scroll:
-    - founder photo clip reveal + in-frame drift (41.3.14 wipe + drift; ±5% at scale 1.12, guide F-14)
+    - founder photo clip reveal + in-frame drift (41.3.14 wipe + drift; ±7% at scale 1.16, guide F-14)
+    - founder quote card floats at its own scroll speed (desktop)
+    - hero photo drifts + zooms as the hero scrolls away (after LCP)
+  reveals:          [data-reveal] scroll reveals site-wide on the homepage (useReveal): hidden only by JS, only below the fold; no stagger on phones
+  extras:           magnetic hero CTA (fine pointer), card hover lift, count-up on the numbers ledger (owner call; exception to D29)
+  device_tiers:     motion-pref.js sets data-tier a/b/c from cores + memory; tier c = static page
 ```
 
 ## Inherited (§19.8)
@@ -101,4 +106,4 @@ Type: --zt-h1 clamp(2.5rem, 3.2vw + 1.25rem, 5rem), below 700px clamp(1.875rem, 
 
 ## Audience note
 
-POTS / hEDS / MCAS visitors report dizziness and motion sensitivity at higher rates than average (SPECULATIVE as a population figure; no source checked here). Motion level 3 of 10 is deliberate: no parallax over 5%, no 3D tilt, no zoom-on-scroll, no infinite loops, a site-level motion switch.
+POTS / hEDS / MCAS visitors report dizziness and motion sensitivity at higher rates than average (SPECULATIVE as a population figure; no source checked here). Owner chose more motion (2026-12-06). Kept: no 3D tilt, no infinite loops, a site-level motion switch (Follow system / Reduce / Full).
