@@ -21,40 +21,34 @@ export default function IngredientLinks() {
   return (
     <section
       aria-labelledby="ingredient-index-heading"
-      className="py-16 md:py-20 px-6 bg-[#EBE8E1]"
+      className="bg-[#EBE8E1] px-5 md:px-8 py-24 md:py-32"
     >
-      <div className="max-w-5xl mx-auto text-center">
-        <p className="text-[#8F5238] font-bold uppercase tracking-[0.3em] text-[10px] mb-4">
-          Ingredient Pages
-        </p>
-        <h2
-          id="ingredient-index-heading"
-          className="text-3xl md:text-4xl font-serif font-bold text-[#3D3733] mb-4"
-        >
-          Every ingredient, documented
-        </h2>
-        <p className="text-[#5D5752] text-base max-w-2xl mx-auto leading-relaxed mb-10">
-          Dose, form, why we chose it, and the published studies behind each of the {items.length}.
-        </p>
-        <ul className="flex flex-wrap justify-center gap-x-3 gap-y-3 text-left">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16">
+        <div className="md:col-span-4">
+          <h2 id="ingredient-index-heading" className="zt-h2 font-serif font-bold text-[#3D3733]">
+            Every ingredient, documented
+          </h2>
+          <p className="mt-5 max-w-[24rem] text-lg leading-relaxed text-[#5D5752]">
+            Dose, form, why we chose it, and the published studies behind each of the {items.length}.
+          </p>
+          <Link href="/ingredients" className="btn-secondary group mt-8">
+            Browse all ingredients
+            <ArrowRight size={16} className="btn-arrow" aria-hidden="true" />
+          </Link>
+        </div>
+        {/* Crawlable index: plain links in columns, read top to bottom. */}
+        <ul className="md:col-span-8 columns-2 lg:columns-3 gap-x-10 border-t border-[color:var(--zt-line-2)] pt-4">
           {items.map((it) => (
-            <li key={it.slug}>
+            <li key={it.slug} className="break-inside-avoid" lang="en">
               <Link
                 href={`/ingredients/${it.slug}`}
-                className="inline-block px-4 py-2 rounded-full bg-white/70 border border-[#3D3733]/10 text-sm font-medium text-[#3D3733] underline decoration-[#B36B4D]/40 underline-offset-4 hover:bg-white hover:text-[#8F5238] hover:decoration-[#8F5238] transition-colors"
+                className="flex min-h-[44px] items-center border-b border-[color:var(--zt-line)] py-2 text-[0.9375rem] font-medium [hyphens:auto] [overflow-wrap:anywhere] text-[#3D3733] transition-colors duration-300 ease-brand hover:text-[#8F5238]"
               >
                 {it.name}
               </Link>
             </li>
           ))}
         </ul>
-        <Link
-          href="/ingredients"
-          className="mt-10 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.15em] text-[#8F5238] underline underline-offset-4 hover:text-[#3D3733]"
-        >
-          Browse all ingredients
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
       </div>
     </section>
   );

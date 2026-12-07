@@ -63,17 +63,77 @@
   --zw-brown-900: #3A2F26;
 }
 
+/* ZEBRATHRIVE DESIGN SYSTEM (Playbook v10.1, see /DESIGN.md) */
+:root {
+  --zt-bg: #EBE8E1;
+  --zt-bg-2: #F2F0EA;
+  --zt-bg-3: #DED9D0;
+  --zt-surface: #FBF9F5;
+  --zt-ink: #3D3733;
+  --zt-ink-2: #5D5752;
+  --zt-ink-muted: #6B655F;
+  --zt-clay: #B36B4D;          /* large accent text only (3.35:1 on bg) */
+  --zt-clay-text: #8F5238;     /* small accent text + links (5.00:1) */
+  --zt-cta: #A4613A;           /* white label 4.83:1 */
+  --zt-cta-hover: #8E5433;
+  --zt-cta-active: #744428;
+  --zt-forest: #0F2A22;
+  --zt-forest-2: #14372D;
+  --zt-line: rgba(61, 55, 51, 0.12);
+  --zt-line-2: rgba(61, 55, 51, 0.2);
+  --zt-line-control: rgba(61, 55, 51, 0.55);
+
+  /* Light-mode depth: ink-hue tinted, never pure black (§35.2) */
+  --zt-shadow-color: 25deg 12% 22%;
+  --zt-shadow-sm: 0 1px 2px hsl(var(--zt-shadow-color) / 0.08), 0 2px 6px hsl(var(--zt-shadow-color) / 0.06);
+  --zt-shadow-md: 0 1px 2px hsl(var(--zt-shadow-color) / 0.08), 0 4px 12px hsl(var(--zt-shadow-color) / 0.08), 0 12px 28px hsl(var(--zt-shadow-color) / 0.07);
+  --zt-shadow-lg: 0 2px 4px hsl(var(--zt-shadow-color) / 0.07), 0 12px 24px hsl(var(--zt-shadow-color) / 0.08), 0 32px 64px hsl(var(--zt-shadow-color) / 0.10);
+  --zt-shadow-cta: 0 1px 2px rgba(164, 97, 58, 0.18), 0 4px 12px rgba(164, 97, 58, 0.16), 0 12px 28px rgba(164, 97, 58, 0.12);
+  --zt-shadow-cta-hover: 0 2px 4px rgba(142, 84, 51, 0.2), 0 8px 18px rgba(142, 84, 51, 0.2), 0 20px 44px rgba(142, 84, 51, 0.16);
+
+  /* Motion: one easing family (decelerate, organic) */
+  --ease: cubic-bezier(0, 0, 0.2, 1);
+  --dur-fast: 200ms;
+  --dur-base: 300ms;
+  --dur-slow: 700ms;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-card: 16px;
+  --radius-media: 24px;
+
+  /* Stacking (§36.1) */
+  --z-raised: 10;
+  --z-grain: 390;   /* grain over fixed chrome (§36.1 seed option): one even texture; 4% multiply keeps text contrast */
+  --z-nav: 100;
+  --z-menu: 150;
+  --z-toast: 300;
+
+  /* Type */
+  --zt-h1: clamp(2.5rem, 3.2vw + 1.25rem, 5rem);
+  --zt-h2: clamp(2rem, 2.4vw + 1.1rem, 3.5rem);
+  --zt-h3: clamp(1.25rem, 0.8vw + 1rem, 1.625rem);
+  --zt-lead: clamp(1.0625rem, 0.4vw + 0.95rem, 1.25rem);
+}
+@media (max-width: 699px) {
+  :root { --zt-h1: clamp(1.875rem, 7.7vw, 2.5rem); }
+}
+
 @layer base {
   * {
     @apply border-border;
   }
+
+  html { scroll-padding-top: 5.5rem; }
 
   body {
     /* Set global font to Montserrat, background to Greige Base, text to Deep Forest */
     @apply font-sans antialiased bg-[#EBE8E1] text-[#0f2e24];
   }
 
-  /* Global Focus Ring Override - Remove "Gamer Glow" */
+  ::selection { background: rgba(179, 107, 77, 0.22); color: var(--zt-ink); }
+
+  /* Global focus ring: ink-dark, visible on every surface (§35.3) */
   :focus-visible {
     @apply outline-none ring-2 ring-[#B36B4D]/50 ring-offset-2 ring-offset-[#EBE8E1];
   }
@@ -82,29 +142,118 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif font-bold tracking-tight text-[#0f2e24];
   }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li, dd, blockquote { text-wrap: pretty; }
 }
 
-/* PRE-BUILT LUXURY CLASSES */
+/* Heading scale (DESIGN.md). Opt-in classes so other pages keep their sizes. */
+.zt-h1 { font-size: var(--zt-h1); line-height: 1.04; letter-spacing: -0.03em; }
+.zt-h2 { font-size: var(--zt-h2); line-height: 1.08; letter-spacing: -0.025em; }
+.zt-h3 { font-size: var(--zt-h3); line-height: 1.2; letter-spacing: -0.015em; }
+.zt-lead { font-size: var(--zt-lead); line-height: 1.65; }
+.zt-on-dark.zt-h2 { letter-spacing: -0.015em; }
+
 @layer components {
-  /* PRIMARY BUTTON - Burnt Copper (mobile-first CTA) */
+  /* PRIMARY - copper fill. One primary + one secondary sitewide (§2). */
   .btn-primary {
-    @apply bg-[#A4613A] text-white font-bold px-6 py-3 rounded-xl shadow-lg transition-all duration-300 hover:bg-[#8E5433] active:bg-[#744428] hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[rgba(164,97,58,0.28)] border border-white/10;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem;
+    min-height: 48px; padding: 14px 28px; border-radius: 9999px;
+    background: var(--zt-cta); color: #fff; border: 0;
+    font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.12em; text-transform: uppercase;
+    box-shadow: var(--zt-shadow-cta);
+    transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .btn-primary:active { background: var(--zt-cta-active); transform: translateY(0) scale(0.98); }
+  .btn-primary:disabled, .btn-primary[aria-disabled="true"] {
+    background: var(--zt-bg-3); color: var(--zt-ink-muted); box-shadow: none; transform: none; cursor: not-allowed;
   }
 
-  /* SECONDARY BUTTON - Deep Green (authority) */
+  /* SECONDARY - forest outline. */
   .btn-secondary {
-    @apply bg-[#0F2A22] text-white font-bold px-6 py-3 rounded-xl shadow-lg transition-all duration-300 hover:bg-[#14372D] active:bg-[#1A4639] hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[rgba(164,97,58,0.28)] border border-white/10;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem;
+    min-height: 48px; padding: 13px 27px; border-radius: 9999px;
+    background: transparent; color: var(--zt-forest); border: 1px solid rgba(15, 42, 34, 0.45);
+    font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.12em; text-transform: uppercase;
+    transition: transform var(--dur-fast) var(--ease), background-color var(--dur-base) var(--ease), color var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
   }
+  .btn-secondary:active { transform: scale(0.98); }
 
-  /* Legacy button classes */
-  .btn-copper {
-    @apply bg-[#A4613A] text-white font-bold px-6 py-3 rounded-xl shadow-lg transition-all duration-300 hover:bg-[#8E5433] active:bg-[#744428] hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[rgba(164,97,58,0.28)] border border-white/10;
+  .btn-sm { min-height: 44px; padding: 10px 22px; font-size: 0.75rem; }
+
+  .btn-arrow { transition: transform var(--dur-base) var(--ease); }
+
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) { background: var(--zt-cta-hover); box-shadow: var(--zt-shadow-cta-hover); transform: translateY(-1px); }
+  .btn-secondary:hover { background: var(--zt-forest); color: var(--zt-surface); border-color: var(--zt-forest); }
+  .btn-primary:hover .btn-arrow, .btn-secondary:hover .btn-arrow, .group:hover > .btn-arrow { transform: translateX(4px); }
+}
+
+/* Inline text link: drawn underline, colour shift only */
+.zt-link {
+  color: var(--zt-clay-text); font-weight: 700;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  text-decoration-color: rgba(143, 82, 56, 0.4);
+  transition: color var(--dur-base) var(--ease), text-decoration-color var(--dur-base) var(--ease);
+}
+.zt-link:hover { color: var(--zt-forest); text-decoration-color: currentColor; }
+
+/* Full-screen sheet: dvh for fixed overlays, vh fallback first (D8) */
+.zt-sheet { height: 100vh; height: 100dvh; }
+/* Pinned stage: svh, vh fallback first (D8) */
+@media (min-width: 768px) { .zt-stage { height: 100vh; height: 100svh; } }
+
+/* Film grain (§7.3, light mode: multiply, 5%). Static tile, no per-frame cost. */
+.zt-grain {
+  position: fixed; inset: 0; z-index: var(--z-grain); pointer-events: none;
+  opacity: 0.04; mix-blend-mode: multiply;
+  background-image: url("/images/grain.webp"); background-size: 180px 180px;
+}
+@media (prefers-reduced-transparency: reduce) { .zt-grain { display: none; } }
+
+/* ---- MOTION (only when <html data-motion="full">; set by /js/motion-pref.js) ---- */
+
+/* motion_moment: hero product frame settles. Transform only, never opacity (LCP). */
+html[data-motion="full"] .zt-settle { animation: zt-settle 900ms var(--ease) both; }
+@keyframes zt-settle { from { transform: translateY(16px) scale(1.02); } to { transform: none; } }
+
+/* Hero rotating word: short rise inside its own line, transform only. */
+html[data-motion="full"] .zt-word-in { animation: zt-word-rise 450ms var(--ease) both; }
+@keyframes zt-word-rise { from { transform: translateY(0.45em); } to { transform: none; } }
+
+/* Signature: Zebra statement word reveal. Unpinned, opacity only (41.3.2 adapted). */
+@supports (animation-timeline: view()) {
+  html[data-motion="full"] .zt-words { view-timeline-name: --zt-words; }
+  html[data-motion="full"] .zt-words .w {
+    animation: zt-word linear both;
+    animation-duration: 1ms;
+    animation-timeline: --zt-words;
+    animation-range: cover calc(10% + var(--i) * 2.2%) cover calc(20% + var(--i) * 2.2%);
   }
-
-  .btn-forest {
-    @apply bg-[#0F2A22] text-white font-bold px-6 py-3 rounded-xl shadow-lg transition-all duration-300 hover:bg-[#14372D] active:bg-[#1A4639] hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[rgba(164,97,58,0.28)] border border-white/10;
+  /* Supporting: founder photo opens, then drifts inside its frame (41.3.14). */
+  html[data-motion="full"] .zt-reveal {
+    animation: zt-reveal linear both;
+    animation-duration: 1ms;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+  /* overflow: clip, not hidden: a hidden-overflow frame becomes the scroll
+     container and the photo's view() timeline would never move (guide F-44). */
+  html[data-motion="full"] .zt-drift { overflow: clip; }
+  html[data-motion="full"] .zt-drift img {
+    animation: zt-drift linear both;
+    animation-duration: 1ms;
+    animation-timeline: view();
+    animation-range: cover;
   }
 }
+@keyframes zt-word { from { opacity: 0.18; } to { opacity: 1; } }
+@keyframes zt-reveal { from { clip-path: inset(10% 8% 10% 8% round 24px); } to { clip-path: inset(0 round 24px); } }
+/* ±5% travel at 1.12: s >= 1 + 2n holds (scroll guide F-14) */
+@keyframes zt-drift { from { transform: translateY(-5%) scale(1.12); } to { transform: translateY(5%) scale(1.12); } }
 
 /* ---- Mobile base + horizontal-overflow safety net ---- */
 /* Stop iOS from auto-inflating text after rotation. */

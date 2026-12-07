@@ -1,8 +1,7 @@
 /* client/src/components/FAQ.tsx */
 import { Link } from "wouter";
-import { motion } from "framer-motion";
 import {
-  Activity,
+  ArrowRight,
   Sparkles,
   Droplets,
   Award,
@@ -69,80 +68,57 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq" className="py-24 md:py-40 bg-[#F2F0EA] scroll-mt-24">
+    <section id="faq" aria-labelledby="faq-heading" className="bg-[#F2F0EA] px-5 md:px-8 py-24 md:py-36 scroll-mt-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
-      <div className="container mx-auto px-6 max-w-6xl">
-        {/* Editorial Header */}
-        <div className="mb-20 text-left border-l-2 border-[#B36B4D]/30 pl-8">
-          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} className="flex items-center gap-3 mb-6">
-            <span className="text-[10px] font-black text-[#8F5238] uppercase tracking-[0.4em]">Common Questions</span>
-          </motion.div>
-          <h2 className="text-4xl md:text-6xl font-serif font-bold text-[#3D3733] mb-6 leading-tight">
+      <div className="max-w-6xl mx-auto">
+        <div className="mb-14 max-w-3xl">
+          <h2 id="faq-heading" className="zt-h2 font-serif font-bold text-[#3D3733]">
             Common questions about <span className="text-[#B36B4D] italic font-normal">ZebraThrive</span>
           </h2>
-          <p className="text-[#6B655F] text-lg md:text-xl font-medium max-w-2xl leading-relaxed">
+          <p className="mt-6 max-w-2xl text-lg md:text-xl leading-relaxed text-[#5D5752]">
             No fluff. Just the facts on what is inside, how to start, and how it fits with your medications.
           </p>
         </div>
 
-        {/* --- DUAL COLUMN FAQ (native <details>, icon per question) ---
-            Native details/summary instead of a JS accordion (2026-11-01 audit
-            G1): every answer ships in the prerendered HTML, so crawlers and
-            AI fetchers read the same text as the FAQPage JSON-LD above, and
-            open/close works without JavaScript. All closed by default. */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4 items-start">
+        {/* Native details/summary (2026-11-01 audit G1): every answer ships in
+            the prerendered HTML and works without JavaScript. Safety and
+            dosing copy: motion-exempt, static. All closed by default. */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 items-start">
           {faqs.map((faq, index) => {
             const Icon = faq.icon;
             return (
-              <motion.div
+              <details
                 key={index}
-                initial={{ y: 10 }}
-                whileInView={{ y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: (index % 4) * 0.1 }}
+                className="group rounded-[var(--radius-card)] border border-[color:var(--zt-line-2)] bg-[#FBF9F5] transition-[border-color,box-shadow] duration-300 ease-brand open:border-[color:var(--zt-line-control)] open:shadow-[var(--zt-shadow-md)]"
               >
-                <details className="group bg-white/40 backdrop-blur-md rounded-[2rem] px-5 sm:px-8 transition-all duration-700 open:bg-white open:shadow-2xl open:shadow-[#B36B4D]/10 border border-transparent open:border-[#B36B4D]/10">
-                  <summary className="flex items-center justify-between gap-3 py-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-left text-[#3D3733] hover:text-[#B36B4D] transition-colors">
-                    <h3 className="flex items-start gap-4 w-full m-0 text-base md:text-lg font-serif font-bold leading-snug text-inherit">
-                      <span
-                        className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#B36B4D]/10 text-[#B36B4D] flex-shrink-0 group-open:bg-[#B36B4D] group-open:text-white transition-colors"
-                        aria-hidden="true"
-                      >
-                        <Icon className="w-5 h-5" />
-                      </span>
-                      <span className="flex-1 pt-2">{faq.question}</span>
-                    </h3>
-                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
-                  </summary>
-                  <div className="text-[#5D5752] text-sm md:text-base leading-relaxed pb-8 pl-14 pr-4 font-medium">
-                    <div className="bg-white/40 p-5 rounded-2xl border border-white/60 shadow-inner">
-                      {faq.answer}
-                    </div>
-                  </div>
-                </details>
-              </motion.div>
+                <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-3 px-5 sm:px-6 py-5 text-left text-[#3D3733] [&::-webkit-details-marker]:hidden">
+                  <h3 className="m-0 flex w-full items-start gap-4 font-serif text-base md:text-lg font-bold leading-snug text-inherit">
+                    <span className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#B36B4D]/10 text-[#8F5238]" aria-hidden="true">
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                    </span>
+                    <span className="flex-1 pt-1.5">{faq.question}</span>
+                  </h3>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[#6B655F] transition-transform duration-300 ease-brand group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="border-t border-[color:var(--zt-line)] px-5 sm:px-6 pb-6 pt-5 sm:pl-[4.75rem] text-base leading-relaxed text-[#5D5752]">
+                  {faq.answer}
+                </div>
+              </details>
             );
           })}
         </div>
 
-        {/* Supportive Concierge Pod */}
-        <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} className="mt-24 flex justify-center">
-          <div className="inline-flex flex-col md:flex-row items-center gap-8 p-8 bg-white/70 backdrop-blur-md rounded-[3rem] border border-white shadow-xl">
-            <div className="flex items-center gap-5">
-              <div className="w-12 h-12 rounded-full bg-[#3D3733] flex items-center justify-center text-white shadow-lg">
-                <Activity size={22} aria-hidden="true" />
-              </div>
-              <div className="text-left">
-                <p className="text-[#3D3733] font-bold text-sm">Have a specific medical question?</p>
-                <p className="text-[#6B655F] text-xs font-medium">We can provide a detailed data sheet for your doctor.</p>
-              </div>
-            </div>
-            <Link href="/contact" className="px-8 py-4 bg-[#B36B4D] text-white font-bold text-[10px] uppercase tracking-widest rounded-full hover:bg-[#3D3733] transition-all shadow-md active:scale-95">
-              Request Ingredient Data
-            </Link>
+        {/* Doctor data sheet */}
+        <div className="mt-16 flex flex-col gap-6 border-t border-[color:var(--zt-line-2)] pt-10 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="font-serif text-xl md:text-2xl font-bold text-[#3D3733]">Have a specific medical question?</p>
+            <p className="mt-1 text-base text-[#5D5752]">We can provide a detailed data sheet for your doctor.</p>
           </div>
-        </motion.div>
+          <Link href="/contact" className="btn-secondary group self-start md:self-auto">
+            Request Ingredient Data
+            <ArrowRight size={16} className="btn-arrow" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );

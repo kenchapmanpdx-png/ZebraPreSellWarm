@@ -1,12 +1,12 @@
 /* client/src/components/Hero.tsx */
 import React, { useState, useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Sparkles, Check, Clock } from 'lucide-react';
+import { ArrowRight, Check, Pause, Play } from 'lucide-react';
 import heroProductImage from '@assets/hero-product.webp';
 import heroProductImage800 from '@assets/hero-product-800.webp';
 import { trackLead } from "@/lib/metaPixel";
 import { trackGa } from "@/lib/analytics";
+import { useMotionOK } from "@/hooks/useMotionOK";
 
 const WORDS = ['Unseen', 'Disbelieved', 'Dismissed', 'Frustrated', 'Fighting Alone', 'Overlooked', 'Rare', 'Resilient'];
 const WORD_INTERVAL_MS = 4000;
@@ -33,36 +33,29 @@ export default function Hero() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const motionOK = useMotionOK();
   // Always starts at 0 so the prerendered word matches the first client render.
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
-  const words = WORDS;
+  const [paused, setPaused] = useState(false);
+  const [done, setDone] = useState(false);
 
-  // Rotate only after mount, only when the user has NOT asked for reduced
-  // motion, and stop after WORD_ROTATIONS full passes through the list.
+  // Rotate only after mount, only under the "full" motion flag, never while
+  // paused, and stop after WORD_ROTATIONS passes. The pause control satisfies
+  // WCAG 2.2.2 (auto-updating content longer than 5 s).
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduceMotion.matches) return;
-
+    if (!motionOK || paused || done) return;
     const maxTicks = WORDS.length * WORD_ROTATIONS;
     let ticks = 0;
     const interval = window.setInterval(() => {
       ticks += 1;
       setCurrentWordIndex((prev) => (prev + 1) % WORDS.length);
-      if (ticks >= maxTicks) window.clearInterval(interval);
+      if (ticks >= maxTicks) {
+        window.clearInterval(interval);
+        setDone(true);
+      }
     }, WORD_INTERVAL_MS);
-
-    // If the user turns on reduced motion mid-visit, stop immediately.
-    const onChange = (e: MediaQueryListEvent) => {
-      if (e.matches) window.clearInterval(interval);
-    };
-    reduceMotion.addEventListener?.('change', onChange);
-
-    return () => {
-      window.clearInterval(interval);
-      reduceMotion.removeEventListener?.('change', onChange);
-    };
-  }, []);
+    return () => window.clearInterval(interval);
+  }, [motionOK, paused, done]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,202 +102,139 @@ export default function Hero() {
     }
   };
 
-  const buttonBaseStyle: React.CSSProperties = {
-    backgroundImage: 'linear-gradient(to right, #0F2A22 0%, #2D6B52 50%, #0F2A22 100%)',
-    backgroundSize: '200% auto',
-    backgroundPosition: 'left center',
-    transition: 'all 0.65s ease',
-  };
-
   const benefits = [
     "Founder pricing locked in for first batch",
     "First access when bottles ship",
     "No spam, ever - one email at launch",
   ];
 
+  const rotating = motionOK && !done;
+
   return (
-    <section className="relative pt-24 md:pt-32 pb-16 px-6 flex flex-col justify-center min-h-screen overflow-hidden bg-[#EBE8E1]">
-      <div className="max-w-7xl mx-auto relative z-10 w-full">
+    <section
+      aria-labelledby="hero-heading"
+      className="relative bg-[#EBE8E1] pt-[104px] md:pt-[136px] pb-20 md:pb-28 px-5 md:px-8"
+    >
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16 items-center">
 
-        {/* --- EDITORIAL HEADER --- */}
-        <div className="text-center mb-16 lg:mb-24">
-          <motion.div
-            initial={{ y: -20 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="inline-flex items-center gap-3 mb-8 px-5 py-2 rounded-full bg-white/40 border border-white/60 shadow-sm backdrop-blur-md"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B36B4D] animate-pulse" />
-            <span className="text-[10px] font-black text-[#3D3733] uppercase tracking-[0.3em]">
-              Formulated for Sensitive Systems
-            </span>
-          </motion.div>
-
-          <motion.h1
-            // Transform only: the prerendered H1 must be visible before JS runs
-            // (it is the LCP element). Opacity 0 here held LCP to ~8.8 s (lab).
-            initial={{ scale: 0.95 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 1, ease: "circOut" }}
-            className="font-serif font-bold tracking-tight text-[#3D3733]"
-            style={{ fontSize: 'clamp(2.5rem, 6vw, 5.5rem)', lineHeight: 1, letterSpacing: '-0.03em' }}
-          >
-            <span className="block mb-2">Daily Nutrients, Built </span>
+        {/* LEFT: promise, BLUF, the one action. Static: the H1 is an LCP candidate. */}
+        <div className="md:col-span-6">
+          <h1 id="hero-heading" className="zt-h1 font-serif font-bold text-[#3D3733]">
+            <span className="block">Daily Nutrients, Built </span>
             <span className="block text-[#B36B4D] italic font-normal">for Sensitive Systems</span>
-          </motion.h1>
+          </h1>
           {/* BLUF: names the brand and what it is in the first 60 words of
               the page (handbook §3, §25). Phrasing reused from the
               Organization description and footer, no new claims. */}
-          <p className="mt-8 mx-auto max-w-3xl text-lg md:text-xl text-[#5D5752] leading-relaxed">
+          <p className="zt-lead mt-6 max-w-[36rem] text-[#5D5752]">
             ZebraThrive is a three-part supplement system (AM capsules, PM capsules and Daily Powder)
             made for the EDS, POTS and MCAS (zebra) community, with every ingredient form and dose
             disclosed and every confirmed excipient listed.
           </p>
-        </div>
 
-        {/* --- THE HOLOGRAPHIC TRINITY GRID --- */}
-        <div className="flex flex-col lg:flex-row items-stretch gap-8 lg:gap-12 max-w-6xl mx-auto mb-24">
-
-          {/* LEFT: OPT-IN CARD (Glassmorphism) */}
-          <motion.div
-            initial={{ x: -50 }}
-            animate={{ x: 0 }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-            className="w-full lg:w-[35%] flex"
-          >
-            <div className="relative w-full bg-white/60 backdrop-blur-xl border border-white/50 rounded-[2.5rem] p-8 lg:p-10 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.05)] flex flex-col justify-center overflow-hidden group">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#B36B4D]/30 to-transparent opacity-50" />
-
-              {/* Microbadge: scarcity / urgency */}
-              <div className="inline-flex items-center gap-2 self-start mb-5 px-3 py-1 rounded-full bg-[#B36B4D]/10 border border-[#B36B4D]/20">
-                <Clock className="w-3 h-3 text-[#B36B4D]" aria-hidden="true" />
-                <span className="text-[9px] font-black text-[#8F5238] uppercase tracking-[0.25em]">
-                  Pre-launch waitlist open
+          {/* CTA group: motion-exempt zone (form, error, benefits). */}
+          <div className="mt-10 max-w-[34rem]">
+            <div className="flex items-center gap-2">
+              <p className="font-serif font-bold text-[#3D3733] text-2xl md:text-[1.75rem] leading-tight">
+                <span>Wellness for the </span>
+                <span className="sr-only">
+                  unseen, disbelieved, dismissed, frustrated, fighting alone, overlooked, rare and resilient.
                 </span>
-              </div>
-
-              <p className="text-xs font-black text-[#8F5238] uppercase tracking-[0.3em] mb-5 flex items-center gap-2">
-                <Sparkles className="w-4 h-4" aria-hidden="true" /> We see you
-              </p>
-
-              <p className="font-serif font-bold text-[#3D3733] mb-6 leading-tight text-3xl lg:text-4xl">
-                Wellness for the <br />
-                <span className="relative inline-block min-w-[200px] h-[1.2em]">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={words[currentWordIndex]}
-                      // Transform only: an opacity fade blends #B36B4D into the
-                      // background mid-animation and fails WCAG 3:1 (Lighthouse
-                      // measured 2.56:1 on the blended #c58f79).
-                      initial={{ y: 15 }}
-                      animate={{ y: 0 }}
-                      exit={{ y: -15 }}
-                      transition={{ duration: 0.8, ease: "easeInOut" }}
-                      className="absolute left-0 text-[#B36B4D]"
-                    >
-                      {words[currentWordIndex]}
-                    </motion.span>
-                  </AnimatePresence>
-                </span>
-              </p>
-
-              <form onSubmit={handleSubmit} noValidate className="space-y-4 relative z-10">
-                {/* Honeypot */}
-                <div className="absolute left-[-9999px] top-[-9999px]" aria-hidden="true">
-                  <label htmlFor="hero-website-hp">Website (leave blank)</label>
-                  <input id="hero-website-hp" type="text" name="website" tabIndex={-1} autoComplete="off" />
-                </div>
-                <div className="relative">
-                  <label htmlFor="hero-waitlist-email" className="sr-only">Email address for waitlist signup</label>
-                  <input
-                    ref={emailRef}
-                    id="hero-waitlist-email"
-                    type="email"
-                    placeholder="Email Address"
-                    aria-label="Email address for waitlist signup"
-                    aria-invalid={emailError ? 'true' : undefined}
-                    aria-describedby={emailError ? 'hero-waitlist-email-error' : undefined}
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (emailError) setEmailError('');
-                    }}
-                    required
-                    className="w-full py-5 px-6 bg-white/50 border border-[#3D3733]/10 rounded-2xl text-[#3D3733] text-lg focus:outline-none focus:border-[#B36B4D] focus:bg-white transition-all placeholder:text-[#8A857C]/50"
-                  />
-                  {emailError && (
-                    <p id="hero-waitlist-email-error" role="alert" className="mt-2 text-sm font-medium text-[#9B2C2C]">
-                      {emailError}
-                    </p>
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  style={buttonBaseStyle}
-                  className="w-full py-5 rounded-2xl text-white font-bold uppercase tracking-widest text-sm shadow-xl hover:scale-[1.02] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  onMouseEnter={(e) => {
-                    if (!isSubmitting) {
-                      e.currentTarget.style.backgroundPosition = 'right center';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundPosition = 'left center';
-                  }}
-                >
-                  {isSubmitting ? "Processing..." : "Join the Waitlist"}
-                  <ArrowRight size={18} aria-hidden="true" />
-                </button>
-              </form>
-
-              {/* Benefit lines below the button */}
-              <ul className="mt-7 space-y-2.5 pt-5 border-t border-[#3D3733]/8">
-                {benefits.map((b) => (
-                  <li key={b} className="flex items-start gap-2.5">
+                {/* All words share one grid cell, so the line reserves the
+                    widest word and never shifts. Decorative for AT. */}
+                <span aria-hidden="true" className="inline-grid align-bottom overflow-hidden pb-[0.12em] -mb-[0.12em] text-[#B36B4D]">
+                  {WORDS.map((w, i) => (
                     <span
-                      className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#B36B4D]/15 flex-shrink-0 mt-0.5"
-                      aria-hidden="true"
+                      key={w}
+                      className={`[grid-area:1/1] whitespace-nowrap ${i === currentWordIndex ? 'zt-word-in' : 'invisible'}`}
                     >
-                      <Check className="w-3 h-3 text-[#B36B4D]" strokeWidth={3} />
+                      {w}
                     </span>
-                    <span className="text-sm text-[#3D3733] font-medium leading-snug">
-                      {b}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </span>
+              </p>
+              {rotating && (
+                <button
+                  type="button"
+                  onClick={() => setPaused((p) => !p)}
+                  aria-pressed={paused}
+                  aria-label={paused ? 'Play rotating words' : 'Pause rotating words'}
+                  className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-[#6B655F] transition-colors duration-300 ease-brand hover:bg-[#3D3733]/5 hover:text-[#3D3733]"
+                >
+                  {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
+                </button>
+              )}
             </div>
-          </motion.div>
 
-          {/* RIGHT: PRODUCT IMAGE */}
-          <motion.div
-            initial={{ x: 50 }}
-            animate={{ x: 0 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
-            className="w-full lg:w-[65%] flex"
-          >
-            <div className="relative z-10 w-full rounded-[2.5rem] p-3 bg-white/40 backdrop-blur-sm border border-white/40 shadow-2xl">
-              <div className="relative h-full w-full rounded-[2rem] overflow-hidden bg-[#F2F0EA]">
-                <img
-                  src={heroProductImage}
-                  srcSet={`${heroProductImage800} 800w, ${heroProductImage} 1388w`}
-                  sizes="(min-width: 1024px) 60vw, 100vw"
-                  alt="ZebraThrive system: AM capsules, PM capsules, and Daily Powder"
-                  width={1388}
-                  height={1133}
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  className="w-full h-full object-contain transform hover:scale-105 transition-transform duration-[2000ms] ease-out"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#B36B4D]/10 via-transparent to-transparent pointer-events-none" />
+            <form onSubmit={handleSubmit} noValidate className="relative mt-5" aria-label="Join the pre-launch waitlist">
+              {/* Honeypot */}
+              <div className="absolute left-[-9999px] top-[-9999px]" aria-hidden="true">
+                <label htmlFor="hero-website-hp">Website (leave blank)</label>
+                <input id="hero-website-hp" type="text" name="website" tabIndex={-1} autoComplete="off" />
               </div>
-            </div>
-          </motion.div>
+              <label htmlFor="hero-waitlist-email" className="block text-sm font-semibold text-[#3D3733] mb-2">
+                Email for the pre-launch waitlist
+              </label>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <input
+                  ref={emailRef}
+                  id="hero-waitlist-email"
+                  type="email"
+                  inputMode="email"
+                  placeholder="name@example.com"
+                  aria-invalid={emailError ? 'true' : undefined}
+                  aria-describedby={emailError ? 'hero-waitlist-email-error' : undefined}
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (emailError) setEmailError('');
+                  }}
+                  required
+                  className="min-h-[52px] w-full flex-1 rounded-full border border-[color:var(--zt-line-control)] bg-[#FBF9F5] px-6 text-base text-[#3D3733] placeholder:text-[#6B655F] transition-[border-color,box-shadow] duration-300 ease-brand focus:outline-none focus:border-[#8F5238] focus:ring-2 focus:ring-[#B36B4D]/30"
+                />
+                <button type="submit" disabled={isSubmitting} className="btn-primary min-h-[52px]">
+                  {isSubmitting ? "Joining..." : "Join the Waitlist"}
+                  <ArrowRight size={16} aria-hidden="true" className="btn-arrow" />
+                </button>
+              </div>
+              {emailError && (
+                <p id="hero-waitlist-email-error" role="alert" className="mt-2 text-sm font-medium text-[#9B2C2C]">
+                  {emailError}
+                </p>
+              )}
+            </form>
 
+            <ul className="mt-5 grid gap-2">
+              {benefits.map((b) => (
+                <li key={b} className="flex items-start gap-2.5 text-[0.9375rem] leading-snug text-[#5D5752]">
+                  <Check className="mt-[3px] h-4 w-4 flex-shrink-0 text-[#8F5238]" strokeWidth={2.5} aria-hidden="true" />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
+        {/* RIGHT: product image. Static at its final size and position (LCP);
+            the only page-load motion is a 16px transform settle (DESIGN.md
+            motion_moment), never opacity. */}
+        <figure className="md:col-span-6 zt-settle">
+          <div className="overflow-hidden rounded-[var(--radius-media)] bg-[#F2F0EA] shadow-[var(--zt-shadow-lg)]">
+            <img
+              src={heroProductImage}
+              srcSet={`${heroProductImage800} 800w, ${heroProductImage} 1388w`}
+              sizes="(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw"
+              alt="ZebraThrive system: AM capsules, PM capsules, and Daily Powder"
+              width={1388}
+              height={1133}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="block h-auto w-full"
+            />
+          </div>
+        </figure>
       </div>
     </section>
   );

@@ -5,149 +5,102 @@
  * specific ingredients - those live on the deep-dive pages). The full
  * system is one product; CTAs reflect that.
  */
-import { motion } from "framer-motion";
-import { ArrowRight, FlaskConical, Sun, Moon, Droplets } from "lucide-react";
+import { ArrowRight, Sun, Moon, Droplets } from "lucide-react";
 import { Link } from "wouter";
 
 export default function ProductGrid() {
   const products = [
     {
       id: "am",
-      tag: "AM CAPSULES",
       title: "AM Capsules",
       subtitle: "Morning Foundation",
       description: "Three morning capsules carry most of the B vitamins (benfotiamine, niacinamide, P5P, R5P, methylfolate, B12), vitamin D3 and K2, and the essential minerals copper and manganese. Pine bark, grape seed, and zinc carnosine are split between the AM and PM capsules.",
-      icon: <Sun className="w-6 h-6 text-[#B36B4D]" aria-hidden="true" />,
+      icon: <Sun className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />,
       benefits: [
         "B vitamins for normal energy metabolism",
         "Methylfolate and B12 for normal methylation",
         "Copper and manganese, essential minerals whose main food sources restricted diets often cut",
       ],
-      gradient: "from-orange-100/50 to-white/50"
     },
     {
       id: "pm",
-      tag: "PM CAPSULES",
       title: "PM Capsules",
       subtitle: "Evening Routine",
       description: "Three evening capsules carry nicotinamide riboside (NR), L-theanine, pantothenic acid, biotin, selenium, boron, and molybdenum. Pine bark, grape seed, and zinc carnosine are split between the AM and PM capsules.",
-      icon: <Moon className="w-6 h-6 text-indigo-600" aria-hidden="true" />,
+      icon: <Moon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />,
       benefits: [
         "L-theanine, studied in small trials for evening relaxation and sleep quality",
         "Zinc carnosine to support the lining of the gut, studied in small human trials",
         "NR, a form of vitamin B3 that raises NAD+ levels in human studies",
       ],
-      gradient: "from-indigo-100/50 to-white/50"
     },
     {
       id: "powder",
-      tag: "DAILY POWDER",
       title: "Daily Powder",
       subtitle: "The Gram-Scale Ingredients",
       description: "Some ingredients are studied at doses too large for a few capsules. The powder carries magnesium, vitamin C, taurine, PEA, quercetin phytosome, and chlorogenic acid: about 6.8 g a day in an AM and a PM scoop, mixed into water.",
-      icon: <Droplets className="w-6 h-6 text-emerald-700" aria-hidden="true" />,
+      icon: <Droplets className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />,
       benefits: [
         "Vitamin C for normal collagen formation",
         "PEA and Quercefit quercetin phytosome, with the evidence level stated on each ingredient page",
         "Titratable from a sprinkle for sensitive starts",
       ],
-      gradient: "from-emerald-100/50 to-white/50"
     }
   ];
 
   return (
-    <section id="waitlist" className="py-24 px-6 bg-[#F2F0EA] relative overflow-hidden">
+    <section id="waitlist" aria-labelledby="system-heading" className="bg-[#F2F0EA] px-5 md:px-8 py-24 md:py-32">
+      <div className="max-w-7xl mx-auto">
+        {/* Header: claim left, scope note right */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-16 items-end">
+          <h2 id="system-heading" className="md:col-span-7 zt-h2 font-serif font-bold text-[#3D3733]">
+            How the AM capsules, PM capsules and Daily Powder <span className="text-[#B36B4D] italic font-normal">work together</span>
+          </h2>
+          <p className="md:col-span-5 text-lg leading-relaxed text-[#5D5752]">
+            AM capsules, PM capsules, and the Daily Powder are designed to be taken together and are not sold separately.
+          </p>
+        </div>
 
-      {/* Editorial Header */}
-      <div className="max-w-7xl mx-auto mb-20 text-center relative z-10">
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          className="text-[#8F5238] font-bold uppercase tracking-[0.4em] text-[10px] mb-4"
-        >
-          The System
-        </motion.p>
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          className="text-4xl md:text-6xl font-serif font-bold text-[#3D3733] mb-4"
-        >
-          How the AM capsules, PM capsules and Daily Powder <span className="text-[#B36B4D] italic">work together</span>
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          className="text-[#5D5752] text-base md:text-lg font-medium max-w-2xl mx-auto leading-relaxed"
-        >
-          AM capsules, PM capsules, and the Daily Powder are designed to be taken together and are not sold separately.
-        </motion.p>
-      </div>
-
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
-        {products.map((product, i) => (
-          <motion.div
-            key={product.id}
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.15, duration: 0.8 }}
-            viewport={{ once: true }}
-            className="group relative flex flex-col h-full"
-          >
-            <div className={`h-full rounded-[2.5rem] bg-gradient-to-b ${product.gradient} backdrop-blur-xl border border-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.05)] hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.1)] transition-all duration-500 overflow-hidden flex flex-col p-2`}>
-
-              <div className="relative h-64 w-full bg-white/40 rounded-[2rem] flex items-center justify-center overflow-hidden group-hover:scale-[0.98] transition-transform duration-500">
-                <div className="absolute inset-0 bg-[#F2F0EA]/30" />
-                <FlaskConical size={64} className="text-[#3D3733]/20 relative z-10 group-hover:text-[#B36B4D] transition-colors duration-500" aria-hidden="true" />
-
-                <div className="absolute top-6 left-6 bg-white/80 backdrop-blur-md px-4 py-2 rounded-full flex items-center gap-2 shadow-sm">
+        {/* The day, in three rows. Ingredient copy: motion-exempt, static. */}
+        <ol className="mt-14 border-t border-[color:var(--zt-line-2)]">
+          {products.map((product) => (
+            <li key={product.id} className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10 border-b border-[color:var(--zt-line-2)] py-10 md:py-12">
+              <div className="md:col-span-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#B36B4D]/10 text-[#8F5238]" aria-hidden="true">
                   {product.icon}
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[#3D3733]">{product.tag}</span>
-                </div>
+                </span>
+                <h3 className="mt-4 zt-h3 font-serif font-bold text-[#3D3733]">{product.title}</h3>
+                <p className="mt-1 text-sm font-semibold text-[#6B655F]">{product.subtitle}</p>
               </div>
-
-              <div className="p-8 flex flex-col flex-grow">
-                <div className="mb-4">
-                  <h3 className="text-2xl font-serif font-bold text-[#3D3733] leading-tight group-hover:text-[#B36B4D] transition-colors">
-                    {product.title}
-                  </h3>
-                  <p className="text-[10px] font-bold text-[#6B655F] uppercase tracking-widest mt-1">
-                    {product.subtitle}
-                  </p>
-                </div>
-
-                <p className="text-[#5D5752] text-sm leading-relaxed mb-6 font-medium">
-                  {product.description}
-                </p>
-
-                <div className="mt-auto space-y-3 pt-4 border-t border-[#3D3733]/10">
-                  <p className="text-[9px] font-black text-[#8F5238] uppercase tracking-[0.2em]">Key ingredients</p>
+              <p className="md:col-span-5 text-base leading-relaxed text-[#5D5752] max-w-[38rem]">
+                {product.description}
+              </p>
+              <div className="md:col-span-4">
+                <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#8F5238]">Key ingredients</p>
+                <ul className="mt-3 space-y-2.5">
                   {product.benefits.map((b) => (
-                    <div key={b} className="flex items-start gap-3 text-xs text-[#3D3733] font-medium leading-snug">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#B36B4D] flex-shrink-0 mt-1.5" />
+                    <li key={b} className="flex items-start gap-3 text-[0.9375rem] leading-snug text-[#3D3733]">
+                      <span className="mt-[0.55em] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#B36B4D]" aria-hidden="true" />
                       <span>{b}</span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+            </li>
+          ))}
+        </ol>
 
-      {/* Single unified CTA for the full system */}
-      <div className="max-w-7xl mx-auto mt-16 text-center relative z-10">
-        <Link
-          href="/#hero-waitlist-email"
-          className="inline-flex items-center justify-center gap-3 px-6 sm:px-10 py-4 sm:py-5 rounded-2xl bg-[#0F2A22] text-white font-bold uppercase tracking-wide sm:tracking-[0.2em] text-xs sm:text-sm hover:bg-[#B36B4D] transition-all shadow-xl hover:scale-[1.02]"
-        >
-          Reserve the Full System
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
-        <p className="mt-4 text-xs text-[#6B655F] font-medium">
-          One waitlist for all three components. No partial reservations.
-        </p>
+        {/* Single unified CTA for the full system */}
+        <div className="mt-14 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-8">
+          <Link href="/#hero-waitlist-email" className="btn-primary group">
+            Reserve the Full System
+            <ArrowRight size={16} className="btn-arrow" aria-hidden="true" />
+          </Link>
+          <p className="text-sm text-[#5D5752]">
+            One waitlist for all three components. No partial reservations.
+          </p>
+        </div>
       </div>
-
     </section>
   );
 }

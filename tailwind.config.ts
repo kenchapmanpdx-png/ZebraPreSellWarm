@@ -9,6 +9,9 @@ export default {
       serif: ['"Playfair Display Variable"', '"Playfair Display"', 'serif'], // Heading Font (self-hosted, @fontsource-variable)
     },
     extend: {
+      transitionTimingFunction: {
+        brand: "var(--ease)", // DESIGN.md: one easing family (decelerate)
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

@@ -1,7 +1,5 @@
 /* client/src/pages/Home.tsx */
 import { useEffect } from 'react';
-import { Link } from "wouter"; // Added for the button link
-import { ArrowRight } from "lucide-react"; // Added for the button icon
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
 import WhyZebraMascot from '@/components/WhyZebraMascot';
@@ -41,23 +39,8 @@ export default function Home() {
     return () => window.removeEventListener('hashchange', focusHeroEmail);
   }, []);
 
-  // Scroll observer for fade-in animations
-  useEffect(() => {
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('appear');
-        }
-      });
-    };
-    const observer = new IntersectionObserver(observerCallback, { threshold: 0.1 });
-    const animatedElements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right');
-    animatedElements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div className="min-h-screen bg-[#EBE8E1] selection:bg-[#B36B4D]/20">
+    <div className="min-h-screen bg-[#EBE8E1]">
       {/* GLOBAL NAVIGATION */}
       <Navigation />
 
@@ -65,10 +48,8 @@ export default function Home() {
         {/* ... (Hero) */}
         <Hero />
 
-        {/* 1.5. WHY ZEBRA - Brand Mascot Block */}
-        <div className="px-6 py-12 bg-[#EBE8E1] relative z-20 -mt-12 md:-mt-20 mb-8">
-          <WhyZebraMascot />
-        </div>
+        {/* 1.5. WHY ZEBRA - positioning statement (signature word reveal) */}
+        <WhyZebraMascot />
 
         {/* 2. OUR STORY - Ken & Ava. Placed right after the hero so the
                   founder story answers "why trust them" before the
@@ -88,7 +69,7 @@ export default function Home() {
         <CollagenScienceSection />
 
         {/* 5. PRODUCT GRID */}
-        <div id="products" className="fade-in py-8 md:py-16">
+        <div id="products">
           <ProductGrid />
         </div>
 

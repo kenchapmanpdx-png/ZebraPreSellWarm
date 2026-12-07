@@ -4,6 +4,7 @@ import { Switch, Route, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
 import { queryClient } from "./lib/queryClient";
+import { useMotionOK } from "@/hooks/useMotionOK";
 import { Toaster } from "@/components/ui/toaster";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
@@ -77,10 +78,14 @@ function Router() {
 }
 
 function App() {
+  // One flag for every engine (DESIGN.md): framer follows <html data-motion>.
+  const motionOK = useMotionOK();
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Honor OS "reduce motion": skips transform/blur entrances (WCAG 2.3.3). */}
-      <MotionConfig reducedMotion="user">
+      {/* Honor the site motion switch / OS "reduce motion" (WCAG 2.3.3). Before
+          hydration finishes motionOK is false, so nothing moves early. */}
+      <MotionConfig reducedMotion={motionOK ? "never" : "always"}>
+        <div className="zt-grain" aria-hidden="true" />
         <ScrollToTop />
         <Router />
         <Toaster />

@@ -4,9 +4,11 @@ import { ArrowUp } from "lucide-react";
 import { COPYRIGHT_YEAR } from "@/lib/siteDates";
 import { datesFor } from "@/data/pageDates";
 import { CLUSTER_HUBS } from "@/data/clusterHubs";
+import MotionSwitch from "./MotionSwitch";
 
 export default function Footer() {
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const scrollToTop = () =>
+    window.scrollTo({ top: 0, behavior: document.documentElement.dataset.motion === "full" ? "smooth" : "auto" });
   // Per-page date (client/src/data/pageDates.ts). Ingredient pages show
   // theirs in the header and byline, so the footer skips them.
   const [location] = useLocation();
@@ -14,7 +16,7 @@ export default function Footer() {
   const modified = isIngredientPage ? undefined : datesFor(location)?.modified;
 
   return (
-    <footer className="bg-[#0F2A22] text-[#EBE8E1] pt-20 pb-12 px-6">
+    <footer className="bg-[#0F2A22] text-[#EBE8E1] pt-24 pb-12 px-5 md:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
 
@@ -70,6 +72,12 @@ export default function Footer() {
           </p>
         </div>
 
+        {/* Motion control: this audience includes many people with dizziness
+            and motion sensitivity; the switch overrides the OS setting. */}
+        <div className="mb-8">
+          <MotionSwitch />
+        </div>
+
         {/* Bottom Bar */}
         <div className="max-w-7xl mx-auto pt-6 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-[11px] text-[#EBE8E1]/75 uppercase tracking-widest">
@@ -84,7 +92,7 @@ export default function Footer() {
             type="button"
             onClick={scrollToTop}
             aria-label="Back to top of page"
-            className="text-[11px] uppercase tracking-widest text-[#EBE8E1]/75 hover:text-[#E0A386] transition-colors inline-flex items-center gap-2"
+            className="min-h-[44px] text-[11px] uppercase tracking-widest text-[#EBE8E1]/75 hover:text-[#E0A386] transition-colors inline-flex items-center gap-2"
           >
             Back to Top <ArrowUp size={14} aria-hidden="true" />
           </button>

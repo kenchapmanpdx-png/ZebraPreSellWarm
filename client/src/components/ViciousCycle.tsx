@@ -24,7 +24,7 @@ import React, { useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { useReducedMotion } from 'framer-motion';
+import { useMotionOK } from '@/hooks/useMotionOK';
 import { RefreshCw } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -90,11 +90,11 @@ const themeText = (t: 'brown' | 'green') => (t === 'brown' ? 'text-[#8B5E4B]' : 
 
 export default function ViciousCycle() {
   const rootRef = useRef<HTMLElement>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const motionOK = useMotionOK();
 
   useGSAP(
     () => {
-      if (prefersReducedMotion) return;
+      if (!motionOK) return;
 
       const mm = gsap.matchMedia();
 
@@ -124,10 +124,12 @@ export default function ViciousCycle() {
         gsap.set(climax, { opacity: 0, y: 36 });
 
         const tl = gsap.timeline({
+          defaults: { ease: 'none' }, // scrubbed: linear (§41.1)
           scrollTrigger: {
             trigger: root,
             start: 'top top',
-            end: '+=4800',
+            // Peak section cap: 2 viewports of scroll (Playbook §41.1, C1). Was 4800px.
+            end: '+=200%',
             pin: true,
             scrub: 1,
             anticipatePin: 1,
@@ -146,16 +148,16 @@ export default function ViciousCycle() {
         const igniteAt = [1.0, 4.0, 7.0, 10.0];
         NODES.forEach((node, i) => {
           const at = igniteAt[i];
-          tl.to(cards[i], { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'back.out(1.5)' }, at);
+          tl.to(cards[i], { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'none' }, at);
           tl.to(
             dots[i],
-            { scale: 1.5, fill: themeColor(node.theme), duration: 0.6, ease: 'back.out(2)' },
+            { scale: 1.5, fill: themeColor(node.theme), duration: 0.6, ease: 'none' },
             at
           );
         });
 
         // Loop closes: inflamed red wash
-        tl.to(redOverlay, { opacity: 1, duration: 2.4, ease: 'power1.in' }, 13);
+        tl.to(redOverlay, { opacity: 1, duration: 2.4, ease: 'none' }, 13);
         tl.to(arc, { stroke: '#C0392B', duration: 2.4 }, 13);
         tl.to(inflamed, { opacity: 1, y: 0, duration: 1.4 }, 13.8);
         // BIG DWELL: the red "self-reinforcing" state holds static from ~15 to 23
@@ -165,9 +167,9 @@ export default function ViciousCycle() {
         tl.to(inflamed, { opacity: 0, y: -14, duration: 1.0 }, 23);
         tl.to(redOverlay, { opacity: 0, duration: 2.2 }, 23.4);
         // Arc recolours copper; the loop stays closed (no ingredient is shown to break it)
-        tl.to(arc, { stroke: '#A4613A', duration: 2.2, ease: 'power2.inOut' }, 23.4);
+        tl.to(arc, { stroke: '#A4613A', duration: 2.2, ease: 'none' }, 23.4);
         tl.to(hub, { rotation: '+=70', duration: 2 }, 23.6);
-        tl.to(climax, { opacity: 1, y: 0, duration: 1.8, ease: 'power2.out' }, 24.6);
+        tl.to(climax, { opacity: 1, y: 0, duration: 1.8, ease: 'none' }, 24.6);
         // SMALL DWELL: hold the fit note ~2 units before the pin releases
         tl.to({}, { duration: 2 }, 26.4);
 
@@ -178,29 +180,25 @@ export default function ViciousCycle() {
 
       return () => mm.revert();
     },
-    { scope: rootRef, dependencies: [prefersReducedMotion] }
+    { scope: rootRef, dependencies: [motionOK] }
   );
 
   return (
     <section
       ref={rootRef}
       id="science"
-      className="bg-[#EBE8E1] scroll-mt-24 md:h-screen md:overflow-hidden"
+      aria-labelledby="vc-heading"
+      className="zt-stage bg-[#EBE8E1] scroll-mt-24 md:overflow-hidden"
     >
       <div className="h-full w-full flex items-center py-12 md:py-0 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto w-full">
-          <div className="bg-white rounded-[2rem] md:rounded-[3rem] p-6 md:p-12 shadow-xl border border-[#B36B4D]/20 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-[#B36B4D]/5 rounded-full blur-[100px] -mr-48 -mt-48" aria-hidden="true" />
-            <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#2D6B52]/5 rounded-full blur-[100px] -ml-48 -mb-48" aria-hidden="true" />
+          <div className="bg-[#FBF9F5] rounded-[var(--radius-media)] p-6 md:p-12 shadow-[var(--zt-shadow-md)] border border-[color:var(--zt-line)] relative overflow-hidden">
 
             {/* ---- Intro heading ---- */}
             <div id="vc-intro" className="relative z-10 text-center mb-6 md:mb-4">
-              <div className="inline-flex p-3 bg-[#B36B4D]/10 rounded-2xl mb-4">
-                <RefreshCw className="w-7 h-7 text-[#B36B4D]" aria-hidden="true" />
-              </div>
-              <h3 className="text-2xl md:text-4xl font-serif font-bold text-[#3D3733] mb-2">
+              <h2 id="vc-heading" className="font-serif font-bold text-[#3D3733] tracking-[-0.02em] leading-tight text-[clamp(1.625rem,1.6vw+1rem,2.5rem)]">
                 A Proposed Cycle in Collagen and Mast Cell Research
-              </h3>
+              </h2>
             </div>
 
             {/* ============ DESKTOP: scrubbed circular stage ============ */}
@@ -310,7 +308,7 @@ export default function ViciousCycle() {
                   id="vc-inflamed"
                   className="absolute inset-x-0 top-0 flex justify-center"
                 >
-                  <span className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#C0392B]/10 text-[#C0392B] border border-[#C0392B]/20 text-sm font-black uppercase tracking-[0.18em]">
+                  <span className="inline-flex items-center gap-2 text-base font-bold text-[#A93226]">
                     <RefreshCw className="w-4 h-4" aria-hidden="true" />
                     Researchers have proposed that this loop may reinforce itself
                   </span>
@@ -319,7 +317,7 @@ export default function ViciousCycle() {
                   id="vc-climax"
                   className="absolute inset-x-0 top-0 flex flex-col items-center"
                 >
-                  <span className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#A4613A] text-white text-base font-bold shadow-lg">
+                  <span className="font-serif text-xl italic font-bold text-[#8F5238]">
                     Where ZebraThrive fits
                   </span>{' '}
                   <span className="mt-3 max-w-2xl text-center text-[#6B655F] text-sm font-medium">
@@ -335,7 +333,7 @@ export default function ViciousCycle() {
                 {NODES.map((node) => (
                   <div
                     key={node.id}
-                    className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 text-center flex flex-col items-center relative"
+                    className="bg-[#F2F0EA] p-5 rounded-[var(--radius-card)] text-center flex flex-col items-center relative"
                   >
                     <div
                       className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mb-2 text-white shadow-sm"
@@ -353,10 +351,9 @@ export default function ViciousCycle() {
                 ))}
               </div>
               <div className="flex flex-col items-center pt-8">
-                <div className="h-12 w-0.5 bg-gradient-to-b from-transparent to-[#D4A373]" aria-hidden="true" />
-                <div className="bg-white border border-[#D4A373]/30 px-6 py-2 rounded-full shadow-sm text-[#8B5E4B] font-serif italic text-base -mt-3">
+                <p className="font-serif text-xl italic font-bold text-[#8F5238]">
                   Where ZebraThrive fits
-                </div>
+                </p>
                 <p className="mt-3 max-w-sm text-center text-sm text-[#5D5752] leading-relaxed font-medium">
                   Vitamin C supports normal collagen formation. Other ingredients have been studied in lab research on parts of this loop; none has been shown to change it in people.
                 </p>
