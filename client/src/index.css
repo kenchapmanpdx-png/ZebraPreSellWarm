@@ -320,45 +320,64 @@ html {
   html, body { overflow-x: hidden; }
 }
 
-/* ---- Hero zebra (ZebraWalk). Static default: standing at 38%. ---- */
-.zt-zebra-track { position: absolute; left: 0; right: 0; bottom: 0; height: 76px; overflow: clip; pointer-events: none; }
-.zt-zebra-walker { position: absolute; inset: 0; transform: translateX(38%); }
-.zt-zebra { position: absolute; left: 0; bottom: -5px; width: 100px; }
-.zt-zebra svg { display: block; width: 100%; height: auto; }
-.zt-zebra .leg, .zt-zebra .tail, .zt-zebra .head-side, .zt-zebra .head-front { transform-box: fill-box; }
-.zt-zebra .leg { transform-origin: 50% 0; }
-.zt-zebra .tail { transform-origin: 80% 0; }
-.zt-zebra .head-side, .zt-zebra .head-front { transform-origin: 30% 90%; }
-.zt-zebra .head-front { opacity: 0; }
-@media (max-width: 767px) { .zt-zebra { width: 80px; } .zt-zebra-track { height: 62px; } }
+/* ---- Herd under the "hoofbeats" quote (HerdWalk). ----
+   Static default (no JS, reduced motion, tier C): the herd stands centred and
+   the zebra looks at you. Under full motion the herd waits offscreen until the
+   strip scrolls into view, then crosses once (9s, with a pause control). */
+.zt-herd { --u: 104px; position: relative; height: calc(var(--u) * 0.78 + 6px); overflow: clip; }
+@media (max-width: 767px) { .zt-herd { --u: 76px; } }
+.zt-herd::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 1px; background: var(--zt-line-2); }
+.zt-hw { position: absolute; inset: 0; transform: translateX(calc(50% - 2.25 * var(--u))); }
+.zt-an { position: absolute; bottom: 0; width: var(--u); }
+.zt-an svg { display: block; width: 100%; height: auto; }
+.zt-an.a1 { left: 0; } .zt-an.a2 { left: calc(1.15 * var(--u)); } .zt-an.az { left: calc(2.3 * var(--u)); } .zt-an.a3 { left: calc(3.45 * var(--u)); }
+.zt-an .leg, .zt-an .tail, .zt-an .head-side, .zt-an .head-front { transform-box: fill-box; }
+.zt-an .leg { transform-origin: 50% 0; }
+.zt-an .tail { transform-origin: 85% 0; }
+.zt-an .head-side, .zt-an .head-front { transform-origin: 30% 90%; }
+/* static: zebra faces the viewer */
+.zt-an.az .head-side { opacity: 0; }
 
-html[data-motion="full"]:not([data-tier="c"]) .zt-zebra-walker {
-  animation: zt-zw-walk 4.9s 1.3s both;
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-an.az .head-side { opacity: 1; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-an.az .head-front { opacity: 0; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready * { animation-play-state: paused; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-playing * { animation-play-state: running; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-paused * { animation-play-state: paused; }
+
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.horses { animation: zt-h-cross 9s linear both; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.zeb { animation: zt-z-cross 9s linear both; }
+@keyframes zt-h-cross { from { transform: translateX(calc(-4.6 * var(--u))); } to { transform: translateX(calc(100% + 0.2 * var(--u))); } }
+@keyframes zt-z-cross {
+  /* in step with the herd, ease to a stop, look, trot to catch up, rejoin */
+  0%   { transform: translateX(calc(-4.6 * var(--u))); animation-timing-function: linear; }
+  26%  { transform: translateX(calc(-4.6 * var(--u) + 0.26 * (100% + 4.8 * var(--u)))); animation-timing-function: cubic-bezier(0, 0, 0.3, 1); }
+  33%  { transform: translateX(calc(-4.6 * var(--u) + 0.295 * (100% + 4.8 * var(--u)))); }
+  56%  { transform: translateX(calc(-4.6 * var(--u) + 0.295 * (100% + 4.8 * var(--u)))); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  86%  { transform: translateX(calc(-4.6 * var(--u) + 0.86 * (100% + 4.8 * var(--u)))); animation-timing-function: linear; }
+  100% { transform: translateX(calc(100% + 0.2 * var(--u))); }
 }
-@keyframes zt-zw-walk {
-  0%   { transform: translateX(-120px); animation-timing-function: cubic-bezier(0.2, 0.5, 0.4, 1); }
-  36%  { transform: translateX(38%); }
-  64%  { transform: translateX(38%); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
-  100% { transform: translateX(calc(100% + 40px)); }
-}
-/* Walk cycle: diagonal pairs swing together, two bursts (in, out). */
-html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .leg.fr,
-html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .leg.bl { animation: zt-zw-a .58s linear 1.3s 3, zt-zw-a2 .58s linear 4.44s 3; }
-html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .leg.fl,
-html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .leg.br { animation: zt-zw-b .58s linear 1.3s 3, zt-zw-b2 .58s linear 4.44s 3; }
-@keyframes zt-zw-a  { 0%,100% { transform: rotate(0); } 25% { transform: rotate(16deg); } 75% { transform: rotate(-16deg); } }
-@keyframes zt-zw-a2 { 0%,100% { transform: rotate(0); } 25% { transform: rotate(16deg); } 75% { transform: rotate(-16deg); } }
-@keyframes zt-zw-b  { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-16deg); } 75% { transform: rotate(16deg); } }
-@keyframes zt-zw-b2 { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-16deg); } 75% { transform: rotate(16deg); } }
-/* Bob while walking */
-html[data-motion="full"]:not([data-tier="c"]) .zt-zebra svg { animation: zt-zw-bob .29s ease-in-out 1.3s 6 alternate, zt-zw-bob2 .29s ease-in-out 4.44s 6 alternate; }
-@keyframes zt-zw-bob  { to { transform: translateY(-1.5px); } }
-@keyframes zt-zw-bob2 { to { transform: translateY(-1.5px); } }
-/* Look at the viewer, then forward again */
-html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .head-side  { animation: zt-zw-side 4.9s 1.3s both; }
-html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .head-front { animation: zt-zw-front 4.9s 1.3s both; }
-@keyframes zt-zw-side  { 0%, 38% { opacity: 1; transform: none; } 43%, 59% { opacity: 0; transform: rotate(-6deg); } 64%, 100% { opacity: 1; transform: none; } }
-@keyframes zt-zw-front { 0%, 38% { opacity: 0; transform: rotate(4deg); } 43% { opacity: 1; transform: none; } 50% { transform: rotate(-5deg); } 56% { transform: rotate(3deg); } 59% { opacity: 1; transform: none; } 64%, 100% { opacity: 0; } }
-/* Tail flick during the pause */
-html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .tail { animation: zt-zw-tail 4.9s 1.3s both; }
-@keyframes zt-zw-tail { 0%, 40% { transform: none; } 46% { transform: rotate(14deg); } 52% { transform: rotate(-8deg); } 58%, 100% { transform: none; } }
+/* legs: horses trot the whole way; diagonal pairs together */
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.horses :is(.fr, .bl) { animation: zt-leg-a .42s linear 0s 21.4; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.horses :is(.fl, .br) { animation: zt-leg-b .42s linear 0s 21.4; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.horses svg { animation: zt-bob .21s ease-in-out 0s 43 alternate; }
+/* zebra: walk, stop, look, trot to catch up, walk */
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.zeb :is(.fr, .bl) { animation: zt-leg-a .42s linear 0s 7, zt-leg-a2 .26s linear 5.04s 10.4, zt-leg-a3 .42s linear 7.74s 3; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.zeb :is(.fl, .br) { animation: zt-leg-b .42s linear 0s 7, zt-leg-b2 .26s linear 5.04s 10.4, zt-leg-b3 .42s linear 7.74s 3; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.zeb svg { animation: zt-bob .21s ease-in-out 0s 14 alternate, zt-bob2 .13s ease-in-out 5.04s 20 alternate, zt-bob3 .21s ease-in-out 7.74s 6 alternate; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.zeb .head-side  { animation: zt-z-side 9s linear both; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.zeb .head-front { animation: zt-z-front 9s linear both; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.zeb .tail { animation: zt-z-tail 9s linear both; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-herd.is-ready .zt-hw.horses .a2 .tail { animation: zt-swish 1.6s ease-in-out 0s 5.6 alternate; }
+@keyframes zt-leg-a  { 0%,100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 75% { transform: rotate(-18deg); } }
+@keyframes zt-leg-a2 { 0%,100% { transform: rotate(0); } 25% { transform: rotate(22deg); } 75% { transform: rotate(-22deg); } }
+@keyframes zt-leg-a3 { 0%,100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 75% { transform: rotate(-18deg); } }
+@keyframes zt-leg-b  { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-18deg); } 75% { transform: rotate(18deg); } }
+@keyframes zt-leg-b2 { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-22deg); } 75% { transform: rotate(22deg); } }
+@keyframes zt-leg-b3 { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-18deg); } 75% { transform: rotate(18deg); } }
+@keyframes zt-bob  { to { transform: translateY(-1.6px); } }
+@keyframes zt-bob2 { to { transform: translateY(-2.4px); } }
+@keyframes zt-bob3 { to { transform: translateY(-1.6px); } }
+@keyframes zt-z-side  { 0%, 36% { opacity: 1; transform: none; } 39%, 52% { opacity: 0; transform: rotate(-6deg); } 55%, 100% { opacity: 1; transform: none; } }
+@keyframes zt-z-front { 0%, 36% { opacity: 0; transform: rotate(4deg); } 39% { opacity: 1; transform: none; } 43% { transform: rotate(-6deg); } 47% { transform: rotate(4deg); } 50% { transform: none; } 52% { opacity: 1; } 55%, 100% { opacity: 0; } }
+@keyframes zt-z-tail { 0%, 40% { transform: none; } 44% { transform: rotate(16deg); } 48% { transform: rotate(-10deg); } 51%, 100% { transform: none; } }
+@keyframes zt-swish { from { transform: rotate(-4deg); } to { transform: rotate(6deg); } }

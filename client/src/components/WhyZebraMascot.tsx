@@ -7,6 +7,7 @@
  * without scroll timelines read the finished quote.
  */
 import type { CSSProperties } from "react";
+import HerdWalk from "./HerdWalk";
 
 const SEGMENTS: { text: string; className?: string }[] = [
   { text: "Medical schools teach," },
@@ -55,6 +56,11 @@ export default function WhyZebraMascot() {
             We see you.
           </p>
         </div>
+      </div>
+
+      {/* The saying, acted out: hoofbeats, horses ... and one zebra. */}
+      <div className="mt-16 md:mt-20 -mx-5 md:-mx-8">
+        <HerdWalk />
       </div>
     </section>
   );
