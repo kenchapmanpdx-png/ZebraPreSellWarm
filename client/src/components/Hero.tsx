@@ -7,6 +7,7 @@ import heroProductImage800 from '@assets/hero-product-800.webp';
 import { trackLead } from "@/lib/metaPixel";
 import { trackGa } from "@/lib/analytics";
 import { useMotionOK } from "@/hooks/useMotionOK";
+import ZebraWalk from "./ZebraWalk";
 
 const WORDS = ['Unseen', 'Disbelieved', 'Dismissed', 'Frustrated', 'Fighting Alone', 'Overlooked', 'Rare', 'Resilient'];
 const WORD_INTERVAL_MS = 4000;
@@ -251,6 +252,9 @@ export default function Hero() {
           </div>
         </figure>
       </div>
+
+      {/* Small zebra crossing the bottom of the hero (decorative). */}
+      <ZebraWalk />
     </section>
   );
 }

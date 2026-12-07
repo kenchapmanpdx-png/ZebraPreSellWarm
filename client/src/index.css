@@ -319,3 +319,46 @@ html {
 @media (max-width: 767px) {
   html, body { overflow-x: hidden; }
 }
+
+/* ---- Hero zebra (ZebraWalk). Static default: standing at 38%. ---- */
+.zt-zebra-track { position: absolute; left: 0; right: 0; bottom: 0; height: 76px; overflow: clip; pointer-events: none; }
+.zt-zebra-walker { position: absolute; inset: 0; transform: translateX(38%); }
+.zt-zebra { position: absolute; left: 0; bottom: -5px; width: 100px; }
+.zt-zebra svg { display: block; width: 100%; height: auto; }
+.zt-zebra .leg, .zt-zebra .tail, .zt-zebra .head-side, .zt-zebra .head-front { transform-box: fill-box; }
+.zt-zebra .leg { transform-origin: 50% 0; }
+.zt-zebra .tail { transform-origin: 80% 0; }
+.zt-zebra .head-side, .zt-zebra .head-front { transform-origin: 30% 90%; }
+.zt-zebra .head-front { opacity: 0; }
+@media (max-width: 767px) { .zt-zebra { width: 80px; } .zt-zebra-track { height: 62px; } }
+
+html[data-motion="full"]:not([data-tier="c"]) .zt-zebra-walker {
+  animation: zt-zw-walk 4.9s 1.3s both;
+}
+@keyframes zt-zw-walk {
+  0%   { transform: translateX(-120px); animation-timing-function: cubic-bezier(0.2, 0.5, 0.4, 1); }
+  36%  { transform: translateX(38%); }
+  64%  { transform: translateX(38%); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
+  100% { transform: translateX(calc(100% + 40px)); }
+}
+/* Walk cycle: diagonal pairs swing together, two bursts (in, out). */
+html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .leg.fr,
+html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .leg.bl { animation: zt-zw-a .58s linear 1.3s 3, zt-zw-a2 .58s linear 4.44s 3; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .leg.fl,
+html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .leg.br { animation: zt-zw-b .58s linear 1.3s 3, zt-zw-b2 .58s linear 4.44s 3; }
+@keyframes zt-zw-a  { 0%,100% { transform: rotate(0); } 25% { transform: rotate(16deg); } 75% { transform: rotate(-16deg); } }
+@keyframes zt-zw-a2 { 0%,100% { transform: rotate(0); } 25% { transform: rotate(16deg); } 75% { transform: rotate(-16deg); } }
+@keyframes zt-zw-b  { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-16deg); } 75% { transform: rotate(16deg); } }
+@keyframes zt-zw-b2 { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-16deg); } 75% { transform: rotate(16deg); } }
+/* Bob while walking */
+html[data-motion="full"]:not([data-tier="c"]) .zt-zebra svg { animation: zt-zw-bob .29s ease-in-out 1.3s 6 alternate, zt-zw-bob2 .29s ease-in-out 4.44s 6 alternate; }
+@keyframes zt-zw-bob  { to { transform: translateY(-1.5px); } }
+@keyframes zt-zw-bob2 { to { transform: translateY(-1.5px); } }
+/* Look at the viewer, then forward again */
+html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .head-side  { animation: zt-zw-side 4.9s 1.3s both; }
+html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .head-front { animation: zt-zw-front 4.9s 1.3s both; }
+@keyframes zt-zw-side  { 0%, 38% { opacity: 1; transform: none; } 43%, 59% { opacity: 0; transform: rotate(-6deg); } 64%, 100% { opacity: 1; transform: none; } }
+@keyframes zt-zw-front { 0%, 38% { opacity: 0; transform: rotate(4deg); } 43% { opacity: 1; transform: none; } 50% { transform: rotate(-5deg); } 56% { transform: rotate(3deg); } 59% { opacity: 1; transform: none; } 64%, 100% { opacity: 0; } }
+/* Tail flick during the pause */
+html[data-motion="full"]:not([data-tier="c"]) .zt-zebra .tail { animation: zt-zw-tail 4.9s 1.3s both; }
+@keyframes zt-zw-tail { 0%, 40% { transform: none; } 46% { transform: rotate(14deg); } 52% { transform: rotate(-8deg); } 58%, 100% { transform: none; } }
