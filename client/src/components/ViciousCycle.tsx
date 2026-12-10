@@ -127,7 +127,7 @@ export default function ViciousCycle() {
           scrollTrigger: {
             trigger: root,
             start: 'top top',
-            end: '+=4800',
+            end: '+=300%',   // was +=4800px (~533% at 900px): over the 300% peak cap (playbook C1, PX-B26)
             pin: true,
             scrub: 1,
             anticipatePin: 1,

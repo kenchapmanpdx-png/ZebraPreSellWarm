@@ -4,6 +4,7 @@ import App from "./App";
 import "@fontsource-variable/montserrat/wght.css";
 import "@fontsource-variable/playfair-display/wght.css";
 import "./index.css";
+import "./styles/parallax.css";
 
 const container = document.getElementById("root")!;
 const app = (

@@ -7,11 +7,12 @@ import WaitlistModal from "./WaitlistModal";
 
 const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
-export default function Navigation() {
+export default function Navigation({ overDark = false }: { overDark?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [location] = useLocation();
+  // Over the dark parallax hero (mockup): light text until the bar turns solid.
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,7 +56,7 @@ export default function Navigation() {
             : "bg-transparent py-6"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+        <div className={`max-w-7xl mx-auto px-6 flex items-center justify-between ${overDark && !scrolled ? "nav-on-dark" : ""}`}>
           {/* LOGO */}
           <Link
             href="/"

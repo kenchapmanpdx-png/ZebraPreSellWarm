@@ -1,0 +1,91 @@
+/* Parallax layer (parallax-depth-guide v1.1). Transform + opacity only.
+   Gates: prefers-reduced-motion, scroll-timeline support, device tier A.
+   Every stage / frame uses overflow: clip, never hidden (PX-R6). */
+
+/* ---------- PX-C1 layered stage (shared plane CSS, file 04) ---------- */
+.plx{position:relative;height:100vh;height:100svh;overflow:clip;isolation:isolate}
+.plx [data-plane]{position:absolute;inset:0;pointer-events:none}
+.plx [data-plane] picture{display:contents}
+.plx [data-plane] img{
+  --a:max(var(--t,0), calc(var(--t,0) * -1));
+  --b:calc(var(--a) * 1% + 16px);
+  position:absolute;left:-16px;top:calc(var(--b) * -1);width:calc(100% + 32px);height:calc(100% + var(--b) * 2);
+  max-width:none;object-fit:cover;object-position:50% 100%}
+.plx [data-plane="far"]{z-index:0}
+.plx [data-plane="atmo"]{z-index:1}
+.plx [data-plane="mid"]{z-index:2}
+.plx [data-plane="subject"]{z-index:3}
+.plx [data-plane="near"]{z-index:4}
+.plx .plx-shade{position:absolute;inset:0;z-index:5;pointer-events:none}   /* static global overlay: never moves */
+.plx .plx-type{position:relative;z-index:10}
+
+@media (prefers-reduced-motion:no-preference){
+  @supports ((animation-timeline:view()) and (animation-range:entry)){
+    .plx{view-timeline:--plx block}
+    html:not([data-tier="B"],[data-tier="C"]) .plx[data-plx-range="hero"] [data-plane]{animation:plx-hero linear both;animation-duration:1ms;animation-timeline:--plx;animation-range:exit 0% exit 100%}
+    html:not([data-tier="B"],[data-tier="C"]) .plx[data-plx-range="cover"] [data-plane]{animation:plx-cover linear both;animation-duration:1ms;animation-timeline:--plx;animation-range:cover 0% cover 100%}
+  }
+}
+@keyframes plx-hero{from{transform:translateY(0)}to{transform:translateY(calc(var(--t,0) * 1%))}}
+@keyframes plx-cover{from{transform:translateY(calc(var(--t,0) * -.5%))}to{transform:translateY(calc(var(--t,0) * .5%))}}
+
+/* Phones: L1 only, <=3 moving planes (file 07 §2). Atmosphere merged = static. */
+@media (max-width:767px){
+  .plx-hero [data-plane="far"]{--t:12 !important}
+  .plx-hero [data-plane="mid"]{--t:6 !important}
+  .plx-hero [data-plane="near"]{--t:-6 !important}
+  .plx-hero [data-plane="atmo"]{--t:0 !important;animation:none !important}
+}
+
+/* ---------- PX-C2 / PX-C3 in-frame drift (file 04) ---------- */
+.drift{overflow:clip}
+.drift img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(var(--s,1.14))}
+@media (prefers-reduced-motion:no-preference){
+  @supports ((animation-timeline:view()) and (animation-range:entry)){
+    html:not([data-tier="B"],[data-tier="C"]) .drift img{animation:drift linear both;animation-duration:1ms;animation-timeline:view();animation-range:cover 0% cover 100%}
+  }
+}
+@keyframes drift{from{transform:translateY(calc(var(--n,6%) * -1)) scale(var(--s,1.14))}to{transform:translateY(var(--n,6%)) scale(var(--s,1.14))}}
+@media (pointer:coarse){ .drift{--n:3% !important} }   /* touch: half strength (file 07 §2) */
+
+/* ---------- Cutout float inside product frames (PX-C3 variant, cutouts) ---------- */
+.float-frame{overflow:clip}
+.float-frame img{transform:translateY(0)}
+@media (prefers-reduced-motion:no-preference){
+  @supports ((animation-timeline:view()) and (animation-range:entry)){
+    html:not([data-tier="B"],[data-tier="C"]) .float-frame img{animation:float-up linear both;animation-duration:1ms;animation-timeline:view();animation-range:cover 0% cover 100%}
+  }
+}
+@keyframes float-up{from{transform:translateY(var(--f,18px))}to{transform:translateY(calc(var(--f,18px) * -1))}}
+
+/* ---------- PX-J2 pinned layered scene (file 05) ---------- */
+.scene .stage{position:relative;height:100vh;height:100svh;overflow:clip;isolation:isolate;background:#0F2A22}
+.scene [data-plane]{position:absolute;inset:-26% 0;pointer-events:none}
+.scene [data-plane] img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.scene [data-plane="far"]{z-index:0}.scene [data-plane="mid"]{z-index:2}.scene [data-plane="near"]{z-index:4}
+.scene .copy{position:relative;z-index:10;height:100%;display:grid;place-content:center;text-align:center;padding:0 clamp(24px,22vw,340px)}
+@media (max-width:767px){ .scene .copy{padding:0 24px} .scene [data-plane="near"]{opacity:.35} }
+
+/* ---------- Small-object tilt (PX-J1 variant, file 01 §4.2) ---------- */
+.tilt{transform-style:preserve-3d}
+
+/* Nav over the dark hero (mockup): light ink until the bar turns solid on scroll */
+.nav-on-dark a span.font-serif{color:#F4F2ED}
+.nav-on-dark a span.font-serif span{color:#E8A985}
+.nav-on-dark .hidden.md\:flex a{color:rgba(244,242,237,.82)}
+.nav-on-dark .hidden.md\:flex a:hover{color:#fff}
+.nav-on-dark [aria-hidden="true"].rounded-lg{background:#F4F2ED;color:#0F2A22}
+.nav-on-dark button.md\:hidden{color:#F4F2ED}
+
+/* ---------- Hero specifics ---------- */
+/* Only the far plane reveals an edge when it travels (it moves down; everything above it is
+   transparent or opaque table). Other planes need pointer bleed only (file 02 §2). */
+.plx-hero [data-plane]:not([data-plane="far"]):not([data-plane="near"]) img{top:-16px;height:calc(100% + 32px)}
+.plx-hero .plx-shade{background:linear-gradient(180deg,rgba(20,16,12,.55) 0%,rgba(20,16,12,.25) 26%,rgba(20,16,12,0) 46%)}
+@media (min-width:768px){
+  .plx-hero .plx-shade{background:linear-gradient(90deg,rgba(20,16,12,.62) 0%,rgba(20,16,12,.42) 30%,rgba(20,16,12,0) 52%),linear-gradient(180deg,rgba(20,16,12,.35) 0%,rgba(20,16,12,0) 22%)}
+}
+/* Phones: taller stage so the type block and the product both get room (portrait recompose, file 07 §2) */
+@media (max-width:767px){
+  .plx-hero{height:135vh;height:135svh}
+}

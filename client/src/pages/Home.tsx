@@ -4,7 +4,7 @@ import { Link } from "wouter"; // Added for the button link
 import { ArrowRight } from "lucide-react"; // Added for the button icon
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
-import WhyZebraMascot from '@/components/WhyZebraMascot';
+import WhyZebraScene from '@/components/WhyZebraScene';
 import OurStory from '@/components/OurStory';
 import ProductGrid from '@/components/ProductGrid';
 import ExclusionsBlock from '@/components/ExclusionsBlock';
@@ -59,16 +59,14 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#EBE8E1] selection:bg-[#B36B4D]/20">
       {/* GLOBAL NAVIGATION */}
-      <Navigation />
+      <Navigation overDark />
 
       <main id="main-content">
         {/* ... (Hero) */}
         <Hero />
 
         {/* 1.5. WHY ZEBRA - Brand Mascot Block */}
-        <div className="px-6 py-12 bg-[#EBE8E1] relative z-20 -mt-12 md:-mt-20 mb-8">
-          <WhyZebraMascot />
-        </div>
+        <WhyZebraScene />
 
         {/* 2. OUR STORY - Ken & Ava. Placed right after the hero so the
                   founder story answers "why trust them" before the

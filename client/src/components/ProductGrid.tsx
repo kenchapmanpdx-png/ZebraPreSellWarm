@@ -5,11 +5,20 @@
  * specific ingredients - those live on the deep-dive pages). The full
  * system is one product; CTAs reflect that.
  */
+import React, { useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, FlaskConical, Sun, Moon, Droplets } from "lucide-react";
+import { useTilt } from "@/hooks/useTilt";
+import { ArrowRight, Sun, Moon, Droplets } from "lucide-react";
 import { Link } from "wouter";
 
 export default function ProductGrid() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  useTilt(gridRef);
+  const bottleImg: Record<string, { src: string; w: number; h: number; f: string }> = {
+    am: { src: "/images/plx/bottle-am.webp", w: 284, h: 566, f: "14px" },
+    pm: { src: "/images/plx/bottle-pm.webp", w: 283, h: 566, f: "22px" },
+    powder: { src: "/images/plx/bottle-powder.webp", w: 353, h: 621, f: "14px" },
+  };
   const products = [
     {
       id: "am",
@@ -56,7 +65,7 @@ export default function ProductGrid() {
   ];
 
   return (
-    <section id="waitlist" className="py-24 px-6 bg-[#F2F0EA] relative overflow-hidden">
+    <section id="waitlist" className="py-24 px-6 bg-[#F2F0EA] relative overflow-clip">
 
       {/* Editorial Header */}
       <div className="max-w-7xl mx-auto mb-20 text-center relative z-10">
@@ -83,7 +92,7 @@ export default function ProductGrid() {
         </motion.p>
       </div>
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
+      <div ref={gridRef} className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
         {products.map((product, i) => (
           <motion.div
             key={product.id}
@@ -93,12 +102,18 @@ export default function ProductGrid() {
             viewport={{ once: true }}
             className="group relative flex flex-col h-full"
           >
-            <div className={`h-full rounded-[2.5rem] bg-gradient-to-b ${product.gradient} backdrop-blur-xl border border-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.05)] hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.1)] transition-all duration-500 overflow-hidden flex flex-col p-2`}>
+            <div data-tilt className={`tilt h-full rounded-[2.5rem] bg-gradient-to-b ${product.gradient} backdrop-blur-xl border border-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.05)] hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.1)] transition-all duration-500 overflow-hidden flex flex-col p-2`}>
 
-              <div className="relative h-64 w-full bg-white/40 rounded-[2rem] flex items-center justify-center overflow-hidden group-hover:scale-[0.98] transition-transform duration-500">
-                <div className="absolute inset-0 bg-[#F2F0EA]/30" />
-                <FlaskConical size={64} className="text-[#3D3733]/20 relative z-10 group-hover:text-[#B36B4D] transition-colors duration-500" aria-hidden="true" />
-
+              <div className="float-frame relative h-72 w-full bg-gradient-to-b from-[#F4F2ED] to-[#E4DED3] rounded-[2rem] flex items-end justify-center pb-6 overflow-clip" style={{ ['--f' as string]: bottleImg[product.id].f } as React.CSSProperties}>
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 w-2/3 h-6 rounded-[50%] bg-black/15 blur-md" aria-hidden="true" />
+                <img
+                  src={bottleImg[product.id].src}
+                  alt={`ZebraThrive ${product.title}`}
+                  width={bottleImg[product.id].w}
+                  height={bottleImg[product.id].h}
+                  loading="lazy"
+                  className="relative h-[82%] w-auto object-contain drop-shadow-[0_18px_22px_rgba(15,42,34,0.25)]"
+                />
                 <div className="absolute top-6 left-6 bg-white/80 backdrop-blur-md px-4 py-2 rounded-full flex items-center gap-2 shadow-sm">
                   {product.icon}
                   <span className="text-[10px] font-black uppercase tracking-widest text-[#3D3733]">{product.tag}</span>

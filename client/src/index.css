@@ -116,5 +116,5 @@ html {
    scrollbar on phones. Scoped to <=767px so it can never interfere with the
    desktop ScrollTrigger pin in ViciousCycle (which only runs >=768px). */
 @media (max-width: 767px) {
-  html, body { overflow-x: hidden; }
+  html, body { overflow-x: clip; }   /* clip, not hidden: hidden makes body a scroll container and freezes view() timelines (PX-R6) */
 }
