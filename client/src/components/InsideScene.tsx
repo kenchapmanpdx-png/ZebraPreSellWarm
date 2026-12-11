@@ -73,6 +73,11 @@ export default function InsideScene() {
       const cap = stage.querySelector('.cap-group');
 
       const body = stage.querySelector('.body-img');
+      // the cap must rise straight up until its rim clears the top of the glass neck
+      // (neck runs from bottle row 5 to the collar at row 160; +25 rows of air) before it may tilt
+      const bodyH = () => (stage.querySelector<HTMLElement>('.body-img')?.offsetHeight ?? 0);
+      const clearPx = () => bodyH() * 0.185;
+      const clearLift = () => clearPx() / Math.max(1, stage.offsetHeight);
       const tl = gsap.timeline({
         scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: 0.6, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.inside },   // scrub smoothing: glides between wheel steps
         defaults: { ease: 'none' },
@@ -82,7 +87,8 @@ export default function InsideScene() {
           { x: -3, rotation: -3, duration: 0.04 },          // unscrew twist
           { x: 3, rotation: 2, duration: 0.04 },
           { x: 0, rotation: 0, duration: 0.03 },
-          { y: () => -stage.offsetHeight * (wide ? 0.2 : 0.16), x: () => stage.offsetWidth * (wide ? 0.07 : 0.05), rotation: -16, duration: 0.22 },
+          { y: () => -clearPx(), duration: 0.12, ease: 'power1.inOut' },                       // straight up off the neck
+          { y: () => -stage.offsetHeight * (wide ? 0.2 : 0.16), x: () => stage.offsetWidth * (wide ? 0.07 : 0.05), rotation: -16, duration: 0.18, ease: 'power2.out' },
         ] }, 0.1)
 ;
       els.forEach((el, i) => {
@@ -106,8 +112,9 @@ export default function InsideScene() {
       const capState: CapState = { spin: 0, lift: 0, dx: 0, tilt: 0, roll: 0 };
       let cap3d: Awaited<ReturnType<typeof createCap3D>> | null = null;
       let disposed = false;
-      tl.to(capState, { spin: Math.PI * 1.4, lift: 0.012, duration: 0.11 }, 0.1)                 // unscrew
-        .to(capState, { spin: Math.PI * 1.9, lift: wide ? 0.2 : 0.16, dx: wide ? 0.07 : 0.05, tilt: -0.62, roll: 0.28, duration: 0.22 }, 0.21)   // lift, turn underside to viewer
+      tl.to(capState, { spin: Math.PI * 1.4, lift: () => clearLift() * 0.06, duration: 0.11, ease: 'sine.inOut' }, 0.1)   // unscrew: rises one thread pitch
+        .to(capState, { spin: Math.PI * 1.6, lift: clearLift, duration: 0.12, ease: 'power1.inOut' }, 0.21)                 // straight up until the rim clears the neck
+        .to(capState, { spin: Math.PI * 1.9, lift: wide ? 0.2 : 0.16, dx: wide ? 0.07 : 0.05, tilt: -0.62, roll: 0.28, duration: 0.18, ease: 'power2.out' }, 0.33)   // then tilt, underside to viewer
         .to(capState, { lift: wide ? 0.23 : 0.18, duration: 0.4 }, 0.75);
       // the glass neck is taller than the cap: keep the neck above the cap's top hidden until the
       // cap has risen past it (cap top sits 80 bottle-rows above the collar; rows are 1/1000 of --bh)
