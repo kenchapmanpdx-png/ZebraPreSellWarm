@@ -73,7 +73,7 @@ export default function InsideScene() {
 
       const body = stage.querySelector('.body-img');
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: true, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.inside },
+        scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: 0.6, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.inside },   // scrub smoothing: glides between wheel steps
         defaults: { ease: 'none' },
       });
       // unscrew (small twist), lift, and turn: closed side view hands over to the tilted render mid-air
@@ -82,11 +82,13 @@ export default function InsideScene() {
           { x: 3, rotation: 2, duration: 0.04 },
           { x: 0, rotation: 0, duration: 0.03 },
           { y: () => -stage.offsetHeight * (wide ? 0.2 : 0.16), x: () => stage.offsetWidth * (wide ? 0.07 : 0.05), rotation: -16, duration: 0.22 },
-        ] }, 0.1);
+        ] }, 0.1)
+        // the cap is shorter than the glass neck: hide the neck above the cap, reveal it as the cap rises
+        .fromTo(body, { '--neck': 6.6 }, { '--neck': 0, duration: 0.035 }, 0.21);
       els.forEach((el, i) => {
         const z = Number(el.dataset.z);
         tl.from(el, {
-          xPercent: -50, yPercent: -50, x: 0, y: () => stage.offsetHeight * 0.08, scale: 0.05, rotation: 0,
+          xPercent: -50, yPercent: -50, x: 0, y: () => stage.offsetHeight * 0.08, scale: 0.05, rotation: 0, opacity: 0,
           ...(wide && el.querySelector('img') ? { filter: 'blur(0px)' } : {}),
           duration: 0.45,
         }, 0.3 + (i % 10) * 0.012);
@@ -153,13 +155,13 @@ export default function InsideScene() {
         </div>
 
         <div className="absolute inset-x-0 bottom-[-4vh] z-[3] flex justify-center pointer-events-none bottle-wrap" role="img" aria-label="ZebraThrive AM capsules bottle with its cap lifting off">
-          <img className="body-img block w-auto" style={{ height: "var(--bh)" }} src="/images/plx/am-body-v2.webp" alt="" width={530} height={1000} loading="lazy" />
+          <img className="body-img block w-auto" style={{ height: "var(--bh)", clipPath: "inset(calc(var(--neck, 0) * 1%) 0 0 0)" }} src="/images/plx/am-body-v2.webp" alt="" width={530} height={1000} loading="lazy" />
         </div>
         {/* Cap: one asset throughout (rib texture taken from the rendered cap), sized to the
             neck threads. Unscrews (small twist), lifts and tilts. No swap mid-air. */}
-        <div className="absolute inset-x-0 z-[4] flex justify-center pointer-events-none" style={{ bottom: "calc(var(--bh) * 0.834 - 4vh - var(--bh) * 0.0140)" }} aria-hidden="true">
-          <div className="cap-group relative" style={{ width: "calc(var(--bh) * 0.412)", height: "calc(var(--bh) * 0.199)" }}>
-            <img className="cap-closed absolute inset-0 w-full h-full" src="/images/plx/am-cap-closed.webp" alt="" width={412} height={199} loading="lazy" />
+        <div className="absolute inset-x-0 z-[4] flex justify-center pointer-events-none" style={{ bottom: "calc(var(--bh) * 0.826 - 4vh)" }} aria-hidden="true">
+          <div className="cap-group relative" style={{ width: "calc(var(--bh) * 0.412)", height: "calc(var(--bh) * 0.121)" }}>
+            <img className="cap-closed absolute inset-0 w-full h-full" src="/images/plx/am-cap-closed.webp" alt="" width={412} height={121} loading="lazy" />
           </div>
         </div>
 

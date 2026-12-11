@@ -140,7 +140,7 @@
 .inside .item{position:absolute;left:50%;top:50%;will-change:transform}
 .inside .chip{white-space:nowrap;font-family:"Montserrat Variable",sans-serif;font-weight:700;font-size:14px;letter-spacing:.02em;
   color:#F4F2ED;padding:8px 14px;border-radius:999px;background:rgba(33,27,22,.94);border:1px solid rgba(237,182,150,.28);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.inside .body-img{filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
+.inside .bottle-wrap{filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
 /* rest frame: cap already lifted */
 /* rest frame: cap already lifted and turned */
 .inside .cap-group{transform:translate(7vw,-20vh) rotate(-16deg)}
