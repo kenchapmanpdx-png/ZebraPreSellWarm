@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PIN_PRIORITY, schedulePinRefresh } from '@/lib/pinRefresh';
+import { createCap3D, type CapState } from './Cap3D';
 
 const NAMES = [
   'PEA', 'Magnesium bisglycinate', 'Pine bark extract', 'Nicotinamide riboside', 'Taurine', 'Vitamin C',
@@ -83,8 +84,7 @@ export default function InsideScene() {
           { x: 0, rotation: 0, duration: 0.03 },
           { y: () => -stage.offsetHeight * (wide ? 0.2 : 0.16), x: () => stage.offsetWidth * (wide ? 0.07 : 0.05), rotation: -16, duration: 0.22 },
         ] }, 0.1)
-        // the cap is shorter than the glass neck: hide the neck above the cap, reveal it as the cap rises
-        .fromTo(body, { '--neck': 6.6 }, { '--neck': 0, duration: 0.035 }, 0.21);
+;
       els.forEach((el, i) => {
         const z = Number(el.dataset.z);
         tl.from(el, {
@@ -100,8 +100,47 @@ export default function InsideScene() {
         .to(cap, { y: () => -stage.offsetHeight * (wide ? 0.23 : 0.18), duration: 0.4 }, 0.75);
 
       schedulePinRefresh();
+
+      // Real 3D cap (three.js, loaded on demand). The flat cap above stays as the fallback
+      // until it is ready, and for no-WebGL, tier B/C, reduced motion and no JS.
+      const capState: CapState = { spin: 0, lift: 0, dx: 0, tilt: 0, roll: 0 };
+      let cap3d: Awaited<ReturnType<typeof createCap3D>> | null = null;
+      let disposed = false;
+      tl.to(capState, { spin: Math.PI * 1.4, lift: 0.012, duration: 0.11 }, 0.1)                 // unscrew
+        .to(capState, { spin: Math.PI * 1.9, lift: wide ? 0.2 : 0.16, dx: wide ? 0.07 : 0.05, tilt: -0.62, roll: 0.28, duration: 0.22 }, 0.21)   // lift, turn underside to viewer
+        .to(capState, { lift: wide ? 0.23 : 0.18, duration: 0.4 }, 0.75);
+      // the glass neck is taller than the cap: keep the neck above the cap's top hidden until the
+      // cap has risen past it (cap top sits 80 bottle-rows above the collar; rows are 1/1000 of --bh)
+      const bodyEl = stage.querySelector<HTMLElement>('.body-img');
+      const syncNeck = () => {
+        if (!bodyEl) return;
+        const liftRows = (capState.lift * stage.offsetHeight) / Math.max(1, bodyEl.offsetHeight) * 1000;
+        bodyEl.style.setProperty('--neck', String(Math.max(0, 80 - liftRows) / 10));
+      };
+      syncNeck();
+      tl.eventCallback('onUpdate', () => { syncNeck(); cap3d?.render(capState); });
+      const webgl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+      const bodyImg = stage.querySelector<HTMLImageElement>('.body-img');
+      if (webgl && bodyImg) {
+        const start = () => createCap3D(stage, bodyImg).then((c) => {
+          if (disposed) { c.dispose(); return; }
+          cap3d = c;
+          const flat = stage.querySelector<HTMLElement>('.cap-closed');
+          if (flat) flat.style.visibility = 'hidden';
+          c.render(capState);
+        }).catch(() => { /* keep the flat cap */ });
+        if (bodyImg.complete) start(); else bodyImg.addEventListener('load', start, { once: true });
+      }
+      const onResize = () => { cap3d?.resize(); cap3d?.render(capState); };
+      window.addEventListener('resize', onResize);
+      const cleanupCap = () => {
+        disposed = true; window.removeEventListener('resize', onResize); cap3d?.dispose(); cap3d = null;
+        bodyEl?.style.removeProperty('--neck');
+        const flat = stage.querySelector<HTMLElement>('.cap-closed'); if (flat) flat.style.visibility = '';
+      };
+
       // pointer by depth (over-the-top: third embodiment effect)
-      if (!wide) return;
+      if (!wide) return cleanupCap;
       const movers = els.map((el) => {
         const z = Number(el.dataset.z);
         const inner = el.firstElementChild as HTMLElement;
@@ -113,7 +152,7 @@ export default function InsideScene() {
         movers.forEach((o) => { o.x(-nx * 2 * o.m); o.y(-ny * o.m); });
       };
       stage.addEventListener('pointermove', move);
-      return () => stage.removeEventListener('pointermove', move);
+      return () => { stage.removeEventListener('pointermove', move); cleanupCap(); };
     });
     return () => mm.revert();
   }, []);
