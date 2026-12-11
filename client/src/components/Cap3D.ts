@@ -1,9 +1,9 @@
 /* client/src/components/Cap3D.ts
  *
  * Real 3D screw cap for the "What's inside" scene (three.js, loaded on demand).
- * Matte black ribbed cap sized to the AM bottle neck in am-body-v2.webp:
- *   cap radius = 0.196 x bottle image height, ribbed side = 0.082 x height,
- *   cap bottom sits on bottle row 160 of 1000 (the neck collar).
+ * Matte black ribbed cap sized to the AM bottle neck in am-body-v3.webp (neck shortened to a real finish height):
+ *   cap radius = 0.196 x bottle image height, ribbed side = 0.090 x height,
+ *   cap covers the glass finish from the rim (row 30 of 1000) down to the bead (row 120).
  * Drawn in an orthographic canvas over the stage, in CSS pixels, so it lines up with the
  * bottle image. Ribs are a bump map, so highlights move correctly as the cap turns.
  * Renders only when the scroll timeline updates (no animation loop).
@@ -71,7 +71,7 @@ export async function createCap3D(stage: HTMLElement, body: HTMLImageElement) {
   const build = () => {
     cap.clear();
     const bh = body.offsetHeight;
-    R = 0.196 * bh; side = 0.082 * bh;
+    R = 0.196 * bh; side = 0.09 * bh;
     const seg = 160;
     const sideM = new THREE.Mesh(new THREE.CylinderGeometry(R, R, side, seg, 1, true), sideMat);
     const top = new THREE.Mesh(new THREE.CircleGeometry(R, seg), topMat); top.rotation.x = -Math.PI / 2; top.position.y = side / 2;
@@ -79,11 +79,11 @@ export async function createCap3D(stage: HTMLElement, body: HTMLImageElement) {
     const liner = new THREE.Mesh(new THREE.CircleGeometry(R * 0.9, seg), linerMat); liner.rotation.x = Math.PI / 2; liner.position.y = side / 2 - side * 0.08;
     const lip = new THREE.Mesh(new THREE.RingGeometry(R * 0.9, R, seg), lipMat); lip.rotation.x = Math.PI / 2; lip.position.y = -side / 2;
     cap.add(sideM, top, inner, liner, lip);
-    // rest position in stage pixels: centred on the bottle, bottom on bottle row 160
+    // rest position in stage pixels: centred on the bottle, bottom on the bead at bottle row 120
     const wrap = body.parentElement as HTMLElement;
     const left = wrap.offsetLeft + body.offsetLeft, topPx = wrap.offsetTop + body.offsetTop;
     restX = left + body.offsetWidth * (262.5 / 530);
-    restY = topPx + bh * 0.16 - side / 2;
+    restY = topPx + bh * 0.12 - side / 2;
   };
   const resize = () => {
     W = stage.clientWidth; H = stage.clientHeight;

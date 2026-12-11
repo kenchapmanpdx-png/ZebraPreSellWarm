@@ -74,9 +74,9 @@ export default function InsideScene() {
 
       const body = stage.querySelector('.body-img');
       // the cap must rise straight up until its rim clears the top of the glass neck
-      // (neck runs from bottle row 5 to the collar at row 160; +25 rows of air) before it may tilt
+      // (rim at bottle row 30, cap bottom at row 120; +20 rows of air) before it may tilt
       const bodyH = () => (stage.querySelector<HTMLElement>('.body-img')?.offsetHeight ?? 0);
-      const clearPx = () => bodyH() * 0.185;
+      const clearPx = () => bodyH() * 0.11;
       const clearLift = () => clearPx() / Math.max(1, stage.offsetHeight);
       const tl = gsap.timeline({
         scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: 0.6, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.inside },   // scrub smoothing: glides between wheel steps
@@ -116,16 +116,7 @@ export default function InsideScene() {
         .to(capState, { spin: Math.PI * 1.6, lift: clearLift, duration: 0.12, ease: 'power1.inOut' }, 0.21)                 // straight up until the rim clears the neck
         .to(capState, { spin: Math.PI * 1.9, lift: wide ? 0.2 : 0.16, dx: wide ? 0.07 : 0.05, tilt: -0.62, roll: 0.28, duration: 0.18, ease: 'power2.out' }, 0.33)   // then tilt, underside to viewer
         .to(capState, { lift: wide ? 0.23 : 0.18, duration: 0.4 }, 0.75);
-      // the glass neck is taller than the cap: keep the neck above the cap's top hidden until the
-      // cap has risen past it (cap top sits 80 bottle-rows above the collar; rows are 1/1000 of --bh)
-      const bodyEl = stage.querySelector<HTMLElement>('.body-img');
-      const syncNeck = () => {
-        if (!bodyEl) return;
-        const liftRows = (capState.lift * stage.offsetHeight) / Math.max(1, bodyEl.offsetHeight) * 1000;
-        bodyEl.style.setProperty('--neck', String(Math.max(0, 80 - liftRows) / 10));
-      };
-      syncNeck();
-      tl.eventCallback('onUpdate', () => { syncNeck(); cap3d?.render(capState); });
+      tl.eventCallback('onUpdate', () => { cap3d?.render(capState); });
       const webgl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
       const bodyImg = stage.querySelector<HTMLImageElement>('.body-img');
       if (webgl && bodyImg) {
@@ -142,7 +133,6 @@ export default function InsideScene() {
       window.addEventListener('resize', onResize);
       const cleanupCap = () => {
         disposed = true; window.removeEventListener('resize', onResize); cap3d?.dispose(); cap3d = null;
-        bodyEl?.style.removeProperty('--neck');
         const flat = stage.querySelector<HTMLElement>('.cap-closed'); if (flat) flat.style.visibility = '';
       };
 
@@ -201,11 +191,11 @@ export default function InsideScene() {
         </div>
 
         <div className="absolute inset-x-0 bottom-[-4vh] z-[3] flex justify-center pointer-events-none bottle-wrap" role="img" aria-label="ZebraThrive AM capsules bottle with its cap lifting off">
-          <img className="body-img block w-auto" style={{ height: "var(--bh)", clipPath: "inset(calc(var(--neck, 0) * 1%) 0 0 0)" }} src="/images/plx/am-body-v2.webp" alt="" width={530} height={1000} loading="lazy" />
+          <img className="body-img block w-auto" style={{ height: "var(--bh)" }} src="/images/plx/am-body-v3.webp" alt="" width={530} height={1000} loading="lazy" />
         </div>
         {/* Cap: one asset throughout (rib texture taken from the rendered cap), sized to the
             neck threads. Unscrews (small twist), lifts and tilts. No swap mid-air. */}
-        <div className="absolute inset-x-0 z-[4] flex justify-center pointer-events-none" style={{ bottom: "calc(var(--bh) * 0.826 - 4vh)" }} aria-hidden="true">
+        <div className="absolute inset-x-0 z-[4] flex justify-center pointer-events-none" style={{ bottom: "calc(var(--bh) * 0.866 - 4vh)" }} aria-hidden="true">
           <div className="cap-group relative" style={{ width: "calc(var(--bh) * 0.412)", height: "calc(var(--bh) * 0.121)" }}>
             <img className="cap-closed absolute inset-0 w-full h-full" src="/images/plx/am-cap-closed.webp" alt="" width={412} height={121} loading="lazy" />
           </div>
