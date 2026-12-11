@@ -10,7 +10,6 @@ import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PIN_PRIORITY, schedulePinRefresh } from '@/lib/pinRefresh';
-import { createCap3D, type CapState } from './Cap3D';
 
 const NAMES = [
   'PEA', 'Magnesium bisglycinate', 'Pine bark extract', 'Nicotinamide riboside', 'Taurine', 'Vitamin C',
@@ -70,27 +69,17 @@ export default function InsideScene() {
       if (tier !== 'A') return;
       const wide = window.matchMedia('(min-width: 768px) and (pointer: fine)').matches;
       const els = Array.from(stage.querySelectorAll<HTMLElement>('.item')).filter((el) => el.offsetParent !== null);
-      const cap = stage.querySelector('.cap-group');
+      const cap = stage.querySelector('.cap-box');
 
       const body = stage.querySelector('.body-img');
       // the cap must rise straight up until its rim clears the top of the glass neck
       // (rim at bottle row 30, cap bottom at row 120; +20 rows of air) before it may tilt
       const bodyH = () => (stage.querySelector<HTMLElement>('.body-img')?.offsetHeight ?? 0);
       const clearPx = () => bodyH() * 0.11;
-      const clearLift = () => clearPx() / Math.max(1, stage.offsetHeight);
       const tl = gsap.timeline({
         scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: 0.6, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.inside },   // scrub smoothing: glides between wheel steps
         defaults: { ease: 'none' },
       });
-      // unscrew (small twist), lift, and turn: closed side view hands over to the tilted render mid-air
-      tl.fromTo(cap, { y: 0, x: 0, rotation: 0 }, { keyframes: [
-          { x: -3, rotation: -3, duration: 0.04 },          // unscrew twist
-          { x: 3, rotation: 2, duration: 0.04 },
-          { x: 0, rotation: 0, duration: 0.03 },
-          { y: () => -clearPx(), duration: 0.12, ease: 'power1.inOut' },                       // straight up off the neck
-          { y: () => -stage.offsetHeight * (wide ? 0.2 : 0.16), x: () => stage.offsetWidth * (wide ? 0.07 : 0.05), rotation: -16, duration: 0.18, ease: 'power2.out' },
-        ] }, 0.1)
-;
       els.forEach((el, i) => {
         const z = Number(el.dataset.z);
         tl.from(el, {
@@ -102,39 +91,37 @@ export default function InsideScene() {
         const chip = !el.querySelector('img');      // chips drift together so they never slide into each other
         tl.to(el, { y: `-=${(chip ? 40 : 20 + z * 110) * (wide ? 1 : 0.4)}`, duration: 0.4 }, 0.75);
       });
-      tl.to(body, { y: () => -stage.offsetHeight * 0.06, duration: 0.4 }, 0.75)
-        .to(cap, { y: () => -stage.offsetHeight * (wide ? 0.23 : 0.18), duration: 0.4 }, 0.75);
+      tl.to(body, { y: () => -stage.offsetHeight * 0.06, duration: 0.4 }, 0.75);
 
       schedulePinRefresh();
 
-      // Real 3D cap (three.js, loaded on demand). The flat cap above stays as the fallback
-      // until it is ready, and for no-WebGL, tier B/C, reduced motion and no JS.
-      const capState: CapState = { spin: 0, lift: 0, dx: 0, tilt: 0, roll: 0 };
-      let cap3d: Awaited<ReturnType<typeof createCap3D>> | null = null;
-      let disposed = false;
-      tl.to(capState, { spin: Math.PI * 1.4, lift: () => clearLift() * 0.06, duration: 0.11, ease: 'sine.inOut' }, 0.1)   // unscrew: rises one thread pitch
-        .to(capState, { spin: Math.PI * 1.6, lift: clearLift, duration: 0.12, ease: 'power1.inOut' }, 0.21)                 // straight up until the rim clears the neck
-        .to(capState, { spin: Math.PI * 1.9, lift: wide ? 0.2 : 0.16, dx: wide ? 0.07 : 0.05, tilt: -0.62, roll: 0.28, duration: 0.18, ease: 'power2.out' }, 0.33)   // then tilt, underside to viewer
-        .to(capState, { lift: wide ? 0.23 : 0.18, duration: 0.4 }, 0.75);
-      tl.eventCallback('onUpdate', () => { cap3d?.render(capState); });
-      const webgl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-      const bodyImg = stage.querySelector<HTMLImageElement>('.body-img');
-      if (webgl && bodyImg) {
-        const start = () => createCap3D(stage, bodyImg).then((c) => {
-          if (disposed) { c.dispose(); return; }
-          cap3d = c;
-          const flat = stage.querySelector<HTMLElement>('.cap-closed');
-          if (flat) flat.style.visibility = 'hidden';
-          c.render(capState);
-        }).catch(() => { /* keep the flat cap */ });
-        if (bodyImg.complete) start(); else bodyImg.addEventListener('load', start, { once: true });
-      }
-      const onResize = () => { cap3d?.resize(); cap3d?.render(capState); };
-      window.addEventListener('resize', onResize);
-      const cleanupCap = () => {
-        disposed = true; window.removeEventListener('resize', onResize); cap3d?.dispose(); cap3d = null;
-        const flat = stage.querySelector<HTMLElement>('.cap-closed'); if (flat) flat.style.visibility = '';
+      // Lid: 48 pre-rendered frames of a real 3D cap (one sprite sheet), drawn on a 2D canvas.
+      // No WebGL needed, so it looks the same everywhere. Frame 0 (closed, upright) is also the
+      // static image shown until the sheet loads and in the rest frame.
+      const FRAMES = 48, COLS = 8, F = 400;
+      const capState = { f: 0 };
+      const cv = stage.querySelector<HTMLCanvasElement>('.cap-canvas');
+      const rest = stage.querySelector<HTMLElement>('.cap-rest');
+      const ctx = cv?.getContext('2d') ?? null;
+      const sheet = new Image();
+      let last = -1;
+      const draw = () => {
+        if (!ctx || !sheet.complete || !sheet.naturalWidth) return;
+        const i = Math.max(0, Math.min(FRAMES - 1, Math.round(capState.f)));
+        if (i === last) return;
+        last = i;
+        ctx.clearRect(0, 0, F, F);
+        ctx.drawImage(sheet, (i % COLS) * F, Math.floor(i / COLS) * F, F, F, 0, 0, F, F);
       };
+      sheet.onload = () => { draw(); if (last >= 0 && rest) rest.style.visibility = 'hidden'; };
+      sheet.src = '/images/plx/cap-frames.webp';
+      const H = () => stage.offsetHeight, W = () => stage.offsetWidth;
+      tl.to(cap, { y: () => -clearPx() * 0.06, duration: 0.11, ease: 'sine.inOut' }, 0.1)            // unscrew: rises one thread pitch
+        .to(cap, { y: () => -clearPx(), duration: 0.12, ease: 'power1.inOut' }, 0.21)               // straight up until the rim clears the neck
+        .to(cap, { y: () => -H() * (wide ? 0.2 : 0.16), x: () => W() * (wide ? 0.07 : 0.05), duration: 0.18, ease: 'power2.out' }, 0.33)   // then away
+        .to(capState, { f: FRAMES - 1, duration: 0.18, ease: 'power2.out', onUpdate: draw }, 0.33)  // and tilt, underside to viewer
+        .to(cap, { y: () => -H() * (wide ? 0.23 : 0.18), duration: 0.4 }, 0.75);
+      const cleanupCap = () => { sheet.onload = null; if (rest) rest.style.visibility = ''; };
 
       // pointer by depth (over-the-top: third embodiment effect)
       if (!wide) return cleanupCap;
@@ -193,12 +180,10 @@ export default function InsideScene() {
         <div className="absolute inset-x-0 bottom-[-4vh] z-[3] flex justify-center pointer-events-none bottle-wrap" role="img" aria-label="ZebraThrive AM capsules bottle with its cap lifting off">
           <img className="body-img block w-auto" style={{ height: "var(--bh)" }} src="/images/plx/am-body-v3.webp" alt="" width={530} height={1000} loading="lazy" />
         </div>
-        {/* Cap: one asset throughout (rib texture taken from the rendered cap), sized to the
-            neck threads. Unscrews (small twist), lifts and tilts. No swap mid-air. */}
-        <div className="absolute inset-x-0 z-[4] flex justify-center pointer-events-none" style={{ bottom: "calc(var(--bh) * 0.866 - 4vh)" }} aria-hidden="true">
-          <div className="cap-group relative" style={{ width: "calc(var(--bh) * 0.412)", height: "calc(var(--bh) * 0.121)" }}>
-            <img className="cap-closed absolute inset-0 w-full h-full" src="/images/plx/am-cap-closed.webp" alt="" width={412} height={121} loading="lazy" />
-          </div>
+        {/* Lid: frame box is 0.44 x bottle height, centred on the cap (cap bottom on the neck bead) */}
+        <div className="cap-box" aria-hidden="true">
+          <img className="cap-rest" src="/images/plx/cap-rest.webp" alt="" width={400} height={400} loading="lazy" />
+          <canvas className="cap-canvas" width={400} height={400} />
         </div>
 
       </div>
