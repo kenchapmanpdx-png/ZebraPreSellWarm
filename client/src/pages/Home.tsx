@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react"; // Added for the button icon
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
 import WhyZebraScene from '@/components/WhyZebraScene';
+import InsideScene from '@/components/InsideScene';
 import OurStory from '@/components/OurStory';
 import ProductGrid from '@/components/ProductGrid';
 import ExclusionsBlock from '@/components/ExclusionsBlock';
@@ -91,6 +92,9 @@ export default function Home() {
         </div>
 
         {/* 5.5. INGREDIENT INDEX - crawlable links to every ingredient page */}
+        {/* 5.25 WHAT'S INSIDE: pinned burst (PX-J3 + PX-J7) */}
+        <InsideScene />
+
         <IngredientLinks />
 
         {/* 6. SOCIAL PROOF & OBJECTIONS */}

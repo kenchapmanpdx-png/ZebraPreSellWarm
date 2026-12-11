@@ -103,6 +103,7 @@ export default function ProductGrid() {
             className="group relative flex flex-col h-full"
           >
             <div data-tilt className={`tilt h-full rounded-[2.5rem] bg-gradient-to-b ${product.gradient} backdrop-blur-xl border border-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.05)] hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.1)] transition-all duration-500 overflow-hidden flex flex-col p-2`}>
+              <span className="glare" aria-hidden="true" />
 
               <div className="float-frame relative h-72 w-full bg-gradient-to-b from-[#F4F2ED] to-[#E4DED3] rounded-[2rem] flex items-end justify-center pb-6 overflow-clip" style={{ ['--f' as string]: bottleImg[product.id].f } as React.CSSProperties}>
                 <div className="absolute bottom-5 left-1/2 -translate-x-1/2 w-2/3 h-6 rounded-[50%] bg-black/15 blur-md" aria-hidden="true" />

@@ -19,11 +19,13 @@ export function useTilt(rootRef: RefObject<HTMLElement>) {
         const rx = gsap.quickTo(card, 'rotationX', { duration: 0.7, ease: 'power3' });
         const z = gsap.quickTo(card, 'z', { duration: 0.7, ease: 'power3' });
         let r = card.getBoundingClientRect();
-        const enter = () => { r = card.getBoundingClientRect(); z(8); };
+        const enter = () => { r = card.getBoundingClientRect(); z(30); };
         const move = (e: PointerEvent) => {
           const nx = gsap.utils.clamp(-1, 1, (e.clientX - r.left - r.width / 2) / (r.width / 2));
           const ny = gsap.utils.clamp(-1, 1, (e.clientY - r.top - r.height / 2) / (r.height / 2));
-          ry(nx * 6); rx(-ny * 4);
+          ry(nx * 10); rx(-ny * 8);   // over-the-top deviation (guide: 6 / 4)
+          card.style.setProperty('--gx', `${(nx + 1) * 50}%`);
+          card.style.setProperty('--gy', `${(ny + 1) * 50}%`);
         };
         const leave = () => { ry(0); rx(0); z(0); };
         card.addEventListener('pointerenter', enter);

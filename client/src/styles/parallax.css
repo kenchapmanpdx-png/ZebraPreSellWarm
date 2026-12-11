@@ -89,3 +89,75 @@
 @media (max-width:767px){
   .plx-hero{height:135vh;height:135svh}
 }
+
+/* =====================  OVER-THE-TOP PASS (Ken, 2026-12-10)  ===================== */
+/* Recorded deviations: L3 hero, pointer 32px, pins 250%, 4 signature scenes, 3 embodiment effects. */
+
+/* Hero: decorative word plane (PX-C5) */
+.plx [data-plane="word"]{z-index:1;display:grid;place-items:center;justify-items:end;padding-right:3vw}
+.plx-word{display:block;font-family:"Playfair Display Variable",serif;font-weight:900;font-style:italic;
+  font-size:clamp(7rem,26vw,26rem);line-height:.8;letter-spacing:-.04em;color:transparent;
+  -webkit-text-stroke:2px rgba(237,182,150,.28);transform-origin:70% 50%;margin-top:-18vh;user-select:none}
+@media (max-width:767px){ .plx [data-plane="word"]{justify-items:center;padding:0;align-content:end;padding-bottom:42svh} .plx-word{font-size:34vw;margin:0} }
+
+/* Hero: dolly-in on the product plane while the stage exits */
+@media (prefers-reduced-motion:no-preference){
+  @supports ((animation-timeline:view()) and (animation-range:entry)){
+    html:not([data-tier="B"],[data-tier="C"]) .plx[data-plx-range="hero"].plx-hero [data-plane="mid"]{animation-name:plx-hero-dolly}
+    html:not([data-tier="B"],[data-tier="C"]) .plx[data-plx-range="hero"].plx-hero [data-plane="word"]{animation-name:plx-hero-word}
+  }
+  /* Page-load moment: planes settle into place (opacity/blur/scale only; H1 stays visible = LCP) */
+  html:not([data-tier="B"],[data-tier="C"]) .plx-hero [data-plane="far"] img{animation:plx-in-far 1.2s cubic-bezier(.16,.8,.2,1) both}
+  html:not([data-tier="B"],[data-tier="C"]) .plx-hero [data-plane="mid"] img{animation:plx-in-mid 1.2s cubic-bezier(.16,.8,.2,1) .08s both}
+  html:not([data-tier="B"],[data-tier="C"]) .plx-hero [data-plane="near"] img{animation:plx-in-near 1.2s cubic-bezier(.16,.8,.2,1) both}
+  html:not([data-tier="B"],[data-tier="C"]) .plx-hero .plx-word{animation:plx-in-word 1.2s cubic-bezier(.16,.8,.2,1) .15s both}
+}
+@keyframes plx-hero-dolly{from{transform:translateY(0) scale(1)}to{transform:translateY(calc(var(--t,0) * 1%)) scale(1.14)}}
+@keyframes plx-hero-word{from{transform:translateY(0) scale(1)}to{transform:translateY(calc(var(--t,0) * 1%)) scale(1.25)}}
+@keyframes plx-in-far{from{scale:1.12;filter:blur(8px)}to{scale:1;filter:none}}
+@keyframes plx-in-mid{from{scale:.9;opacity:0;filter:blur(6px)}to{scale:1;opacity:1;filter:none}}
+@keyframes plx-in-near{from{scale:1.5;opacity:0}to{scale:1;opacity:1}}
+@keyframes plx-in-word{from{scale:.7;opacity:0}to{scale:1;opacity:1}}
+.plx-hero [data-plane="mid"]{transform-origin:68% 80%}
+
+/* Phones keep L1-ish travel */
+@media (max-width:767px){
+  .plx-hero [data-plane="word"]{--t:18 !important}
+}
+
+/* Product cards: stronger tilt + glare */
+.tilt{position:relative}
+.tilt .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:30;opacity:0;transition:opacity .4s;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.55),rgba(255,255,255,0) 45%);mix-blend-mode:soft-light}
+.tilt:hover .glare{opacity:1}
+.tilt .float-frame img{transition:scale .6s cubic-bezier(.2,.8,.2,1)}
+.tilt:hover .float-frame img{scale:1.08}
+
+/* What's inside scene (PX-J3 + PX-J7) */
+.inside .stage{position:relative;height:100vh;height:100svh;overflow:clip;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 60%,#2a2119 0%,#15110d 55%,#0c0a08 100%)}
+.inside .cloud{position:absolute;inset:0;z-index:2;perspective:1200px;pointer-events:none}
+.inside .item{position:absolute;left:50%;top:50%;will-change:transform}
+.inside .chip{white-space:nowrap;font-family:"Montserrat Variable",sans-serif;font-weight:700;font-size:14px;letter-spacing:.02em;
+  color:#F4F2ED;padding:8px 14px;border-radius:999px;background:rgba(244,242,237,.08);border:1px solid rgba(244,242,237,.22);backdrop-filter:blur(2px)}
+.inside .cap-img,.inside .body-img{filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
+/* rest frame: cap already lifted */
+.inside .cap-img{transform:translateY(-30vh) rotate(-14deg)}
+.inside .copy{position:absolute;inset:auto 0 0 0;z-index:10;text-align:center;padding:0 24px 6vh}
+.inside .copy-top{position:absolute;inset:0 0 auto 0;z-index:10;text-align:center;padding:12vh 24px 0}
+
+/* Our Story: quote card counter-drifts against the photo (over-the-top: text card travel 60px) */
+@media (prefers-reduced-motion:no-preference) and (min-width:768px){
+  @supports ((animation-timeline:view()) and (animation-range:entry)){
+    html:not([data-tier="B"],[data-tier="C"]) .story-quote{animation:quote-drift linear both;animation-duration:1ms;animation-timeline:view();animation-range:cover 0% cover 100%}
+  }
+}
+@keyframes quote-drift{from{translate:0 60px}to{translate:0 -60px}}
+@media (max-width:767px){
+  .inside .item-odd{display:none}
+  .inside .chip{font-size:10px;padding:5px 9px}
+  .inside .item img{width:52px !important}
+  .inside .cap-img{transform:translateY(-20vh) rotate(-14deg)}
+}
+/* L3 near travel (-48%) needs more bleed below (file 02) */
+.scene [data-plane="near"]{inset:-30% 0 -60% 0}

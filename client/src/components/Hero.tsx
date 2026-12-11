@@ -152,10 +152,14 @@ export default function Hero() {
         aria-labelledby="hero-h1"
       >
         <div role="img" aria-label="ZebraThrive system: AM capsules, PM capsules, and Daily Powder on a table">
-          {plane('far', 24, true)}
-          {plane('atmo', 16)}
-          {plane('mid', 12)}
-          {plane('near', -12)}
+          {plane('far', 48, true)}
+          {/* PX-C5 decorative word between far and atmo: aria-hidden, never content */}
+          <div data-plane="word" aria-hidden="true" style={{ ['--t' as string]: 36 } as React.CSSProperties}>
+            <span className="plx-word">ZEBRA</span>
+          </div>
+          {plane('atmo', 30)}
+          {plane('mid', 20)}
+          {plane('near', -36)}
         </div>
         {/* Static global shade for headline contrast: never gets travel (file 06 §2) */}
         <div

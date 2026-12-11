@@ -1,0 +1,137 @@
+/* client/src/components/InsideScene.tsx
+ *
+ * "What's inside": PX-J3 product parts + PX-J7 depth-field cloud (parallax-depth-guide file 05).
+ * Pinned 250% (over-the-top deviation; playbook cap 150-200%). The cap lifts off the AM bottle,
+ * capsules and all 26 ingredient names burst out into a cloud at depth: far items small and soft,
+ * near items large and sharp. Pointer moves each item by its depth.
+ * Rest frame (reduced motion, tier B/C, no JS) = the burst already open, items in place, no blur.
+ */
+import { useEffect, useMemo, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+const NAMES = [
+  'PEA', 'Magnesium bisglycinate', 'Pine bark extract', 'Nicotinamide riboside', 'Taurine', 'Vitamin C',
+  'Vitamin D3', 'Vitamin K2', 'Benfotiamine', 'P5P', 'L-theanine', 'Zinc carnosine', 'Pantothenic acid',
+  'Biotin', 'Boron glycinate', 'Molybdenum glycinate', 'Copper bisglycinate', 'Manganese bisglycinate',
+  'Selenomethionine', 'Methylfolate', 'Methylcobalamin', 'Grape seed extract', 'Quercefit quercetin',
+  'Chlorogenic acid', 'Niacinamide', 'R5P',
+];
+
+type Item = { kind: 'chip' | 'pill'; label?: string; x: number; y: number; z: number; r: number };
+
+function makeItems(): Item[] {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const items: Item[] = [];
+  const place = (kind: Item['kind'], label?: string) => {
+    // ring-ish spread, keep a clear lane in the centre column for the bottle
+    // spread across the width; keep the bottle lane (|x| < 13vw) and the headline band clear
+    let x = (rnd() * 2 - 1) * 44;
+    if (Math.abs(x) < 13) x = Math.sign(x || 1) * (13 + rnd() * 8);
+    const y = -12 + rnd() * 40;
+    items.push({ kind, label, x, y, z: rnd(), r: (rnd() - 0.5) * 70 });
+  };
+  NAMES.forEach((n) => place('chip', n));
+  for (let i = 0; i < 18; i++) place('pill');
+  return items;
+}
+
+export default function InsideScene() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const items = useMemo(makeItems, []);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof window === 'undefined') return;
+    gsap.registerPlugin(ScrollTrigger);
+    const tier = document.documentElement.dataset.tier || 'A';
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      if (tier !== 'A') return;
+      const wide = window.matchMedia('(min-width: 768px) and (pointer: fine)').matches;
+      const els = Array.from(stage.querySelectorAll<HTMLElement>('.item')).filter((el) => el.offsetParent !== null);
+      const cap = stage.querySelector('.cap-img');
+      const body = stage.querySelector('.body-img');
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: true, invalidateOnRefresh: true },
+        defaults: { ease: 'none' },
+      });
+      tl.fromTo(body, { yPercent: 18, scale: 1.25 }, { yPercent: 0, scale: 1, duration: 0.25 }, 0)
+        .fromTo(cap, { y: 0, rotation: 0 }, { y: () => -stage.offsetHeight * (wide ? 0.3 : 0.2), rotation: -14, duration: 0.3 }, 0.12);
+      els.forEach((el, i) => {
+        const z = Number(el.dataset.z);
+        tl.from(el, {
+          xPercent: -50, yPercent: -50, x: 0, y: () => stage.offsetHeight * 0.08, scale: 0.05, rotation: 0,
+          ...(wide ? { filter: 'blur(0px)' } : {}),
+          duration: 0.45,
+        }, 0.3 + (i % 10) * 0.012);
+        // depth drift after the burst: near items travel further (J7 speed ladder)
+        tl.to(el, { y: `-=${(20 + z * 110) * (wide ? 1 : 0.4)}`, duration: 0.4 }, 0.75);
+      });
+      tl.to(body, { y: () => -stage.offsetHeight * 0.06, duration: 0.4 }, 0.75)
+        .to(cap, { y: () => -stage.offsetHeight * (wide ? 0.36 : 0.26), duration: 0.4 }, 0.75);
+
+      // pointer by depth (over-the-top: third embodiment effect)
+      if (!wide) return;
+      const movers = els.map((el) => {
+        const z = Number(el.dataset.z);
+        const inner = el.firstElementChild as HTMLElement;
+        return { m: 6 + z * 34, x: gsap.quickTo(inner, 'x', { duration: 0.8, ease: 'power3' }), y: gsap.quickTo(inner, 'y', { duration: 0.8, ease: 'power3' }) };
+      });
+      const move = (e: PointerEvent) => {
+        const r = stage.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+        movers.forEach((o) => { o.x(-nx * 2 * o.m); o.y(-ny * o.m); });
+      };
+      stage.addEventListener('pointermove', move);
+      return () => stage.removeEventListener('pointermove', move);
+    });
+    return () => mm.revert();
+  }, []);
+
+  return (
+    <section className="inside" aria-labelledby="inside-h2">
+      <div className="stage" ref={stageRef} data-plx-pinned>
+        <div className="copy-top">
+          <span className="inline-block text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-[#E8A985] mb-4">What's inside</span>
+          <h2 id="inside-h2" data-plx-guard className="font-serif font-bold text-[#F4F2ED] text-4xl md:text-6xl leading-tight">
+            26 actives. <span className="italic text-[#EDB696] font-normal">Nothing hidden.</span>
+          </h2>
+          <p className="mt-4 text-sm md:text-base text-[#F4F2ED]/80 max-w-xl mx-auto">
+            Every form and dose is on the label and on its own ingredient page. No proprietary blends.
+          </p>
+        </div>
+
+        <div className="cloud" aria-hidden="true">
+          {items.map((it, i) => {
+            const z = it.z;
+            const scale = 0.55 + z * 0.75;
+            const blur = (1 - z) * 3.2;
+            const style = {
+              transform: `translate(-50%, -50%) translate(${it.x}vw, ${it.y}vh) scale(${scale}) rotate(${it.kind === 'pill' ? it.r : it.r * 0.08}deg)`,
+              zIndex: Math.round(z * 10) + (z > 0.62 ? 4 : 0),
+              opacity: 0.45 + z * 0.55,
+              filter: `blur(${blur.toFixed(2)}px)`,
+            } as React.CSSProperties;
+            return (
+              <div key={i} className={`item${i % 2 ? " item-odd" : ""}`} data-z={z.toFixed(3)} style={style}>
+                {it.kind === 'chip'
+                  ? <span className="chip inline-block">{it.label}</span>
+                  : <img src="/images/plx/capsule.svg" alt="" width={120} height={48} className="block w-[88px] h-auto" />}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="absolute inset-x-0 bottom-[-4vh] z-[3] flex justify-center pointer-events-none" role="img" aria-label="ZebraThrive AM capsules bottle with its cap lifting off">
+          <img className="body-img block h-[46vh] w-auto" src="/images/plx/am-body.webp" alt="" width={284} height={500} loading="lazy" />
+        </div>
+        <div className="absolute inset-x-0 bottom-[40vh] z-[3] flex justify-center pointer-events-none" aria-hidden="true">
+          <img className="cap-img block h-[8.1vh] w-auto" src="/images/plx/am-cap.webp" alt="" width={216} height={88} loading="lazy" />
+        </div>
+
+      </div>
+    </section>
+  );
+}

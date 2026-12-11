@@ -41,7 +41,7 @@ export default function OurStory() {
             <div
               className="drift aspect-[1153/768] rounded-[2.5rem] shadow-2xl bg-[#EDEAE3] border border-white/50"
               data-plx-drift
-              style={{ ['--n' as string]: '6%', ['--s' as string]: 1.14 } as React.CSSProperties}
+              style={{ ['--n' as string]: '10%', ['--s' as string]: 1.26 } as React.CSSProperties}
             >
               <img
                 src="/images/ken-and-ava.webp"
@@ -57,9 +57,7 @@ export default function OurStory() {
 
             {/* FLOATING QUOTE CARD: Repositioned to barely overlap (5% at top) */}
             <motion.div
-              animate={{ y: [0, -12, 0] }}
-              transition={{ duration: 6.75, repeat: Infinity, ease: [0.45, 0.05, 0.55, 0.95] }}
-              className="relative mt-5 mx-auto w-[92%] max-w-[340px] md:absolute md:mt-0 md:mx-0 md:right-[-50px] md:bottom-[-130px] md:w-[78%] md:max-w-[280px] z-20 bg-white border-t border-l border-white/80 rounded-2xl p-6 shadow-[0_40px_80px_-15px_rgba(90,62,43,0.25)] backdrop-blur-sm will-change-transform"
+              className="story-quote relative mt-5 mx-auto w-[92%] max-w-[340px] md:absolute md:mt-0 md:mx-0 md:right-[-50px] md:bottom-[-130px] md:w-[78%] md:max-w-[280px] z-20 bg-white border-t border-l border-white/80 rounded-2xl p-6 shadow-[0_40px_80px_-15px_rgba(90,62,43,0.25)] backdrop-blur-sm will-change-transform"
             >
               <p className="text-[#3D3733] font-serif italic text-base md:text-lg leading-relaxed">
                 "If it's not good enough for Ava, it's not good enough for you. And it's not going in."

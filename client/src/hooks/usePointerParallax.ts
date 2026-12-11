@@ -5,7 +5,7 @@
 import { useEffect, type RefObject } from 'react';
 import gsap from 'gsap';
 
-const MAX: Record<string, number> = { far: 2, atmo: 3, mid: 5, subject: 7, near: 12 };
+const MAX: Record<string, number> = { far: 4, word: 8, atmo: 10, mid: 14, subject: 14, near: 32 };   // over-the-top deviation (guide cap: near 12px)
 
 export function usePointerParallax(stageRef: RefObject<HTMLElement>) {
   useEffect(() => {
@@ -16,7 +16,7 @@ export function usePointerParallax(stageRef: RefObject<HTMLElement>) {
     mm.add('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)', () => {
       if (tier !== 'A') return;
       const movers = Array.from(stage.querySelectorAll<HTMLElement>('[data-plane]')).map((p) => {
-        const img = p.querySelector('img');
+        const img = p.querySelector('img') || p.querySelector('.plx-word');
         const m = MAX[p.dataset.plane || ''] || 0;
         return {
           m,
