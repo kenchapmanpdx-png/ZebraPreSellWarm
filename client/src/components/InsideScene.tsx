@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { PIN_PRIORITY, schedulePinRefresh } from '@/lib/pinRefresh';
 
 const NAMES = [
   'PEA', 'Magnesium bisglycinate', 'Pine bark extract', 'Nicotinamide riboside', 'Taurine', 'Vitamin C',
@@ -54,7 +55,7 @@ export default function InsideScene() {
       const cap = stage.querySelector('.cap-img');
       const body = stage.querySelector('.body-img');
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: true, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: true, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.inside },
         defaults: { ease: 'none' },
       });
       tl.fromTo(body, { yPercent: 18, scale: 1.25 }, { yPercent: 0, scale: 1, duration: 0.25 }, 0)
@@ -72,6 +73,7 @@ export default function InsideScene() {
       tl.to(body, { y: () => -stage.offsetHeight * 0.06, duration: 0.4 }, 0.75)
         .to(cap, { y: () => -stage.offsetHeight * (wide ? 0.36 : 0.26), duration: 0.4 }, 0.75);
 
+      schedulePinRefresh();
       // pointer by depth (over-the-top: third embodiment effect)
       if (!wide) return;
       const movers = els.map((el) => {

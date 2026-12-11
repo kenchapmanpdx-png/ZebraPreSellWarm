@@ -23,6 +23,7 @@
 import React, { useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { PIN_PRIORITY, schedulePinRefresh } from '@/lib/pinRefresh';
 import { useGSAP } from '@gsap/react';
 import { useReducedMotion } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
@@ -131,8 +132,10 @@ export default function ViciousCycle() {
             pin: true,
             scrub: 1,
             anticipatePin: 1,
+            refreshPriority: PIN_PRIORITY.viciousCycle,
           },
         });
+        schedulePinRefresh();
 
         // Header stays visible for the whole scroll (no intro fade).
 

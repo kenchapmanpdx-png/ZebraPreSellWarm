@@ -10,6 +10,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { PIN_PRIORITY, schedulePinRefresh } from '@/lib/pinRefresh';
 
 export default function WhyZebraScene() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -27,7 +28,7 @@ export default function WhyZebraScene() {
       const h = () => scene.offsetHeight;
       const q = (s: string) => scene.querySelector(s);
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: scene, start: 'top top', end: '+=250%', pin: true, scrub: true, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: scene, start: 'top top', end: '+=250%', pin: true, scrub: true, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.whyZebra },
         defaults: { ease: 'none' },
       });
       // L3 peak (over-the-top deviation): far 48%, mid 24%, near -48% of stage height
@@ -42,6 +43,7 @@ export default function WhyZebraScene() {
       }
       // quote lines lift in depth, but stay fully readable (opacity 1, guard)
       tl.fromTo(q('.copy'), { scale: 0.94 }, { scale: 1.04, duration: 1 }, 0);
+      schedulePinRefresh();
     });
     return () => mm.revert();
   }, []);
