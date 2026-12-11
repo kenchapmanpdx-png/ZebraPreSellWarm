@@ -52,14 +52,19 @@ export default function InsideScene() {
       if (tier !== 'A') return;
       const wide = window.matchMedia('(min-width: 768px) and (pointer: fine)').matches;
       const els = Array.from(stage.querySelectorAll<HTMLElement>('.item')).filter((el) => el.offsetParent !== null);
-      const cap = stage.querySelector('.cap-img');
+      const cap = stage.querySelector('.cap-group');
+      const capClosed = stage.querySelector('.cap-closed');
+      const capOpen = stage.querySelector('.cap-open');
       const body = stage.querySelector('.body-img');
       const tl = gsap.timeline({
         scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: true, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.inside },
         defaults: { ease: 'none' },
       });
-      tl.fromTo(body, { yPercent: 18, scale: 1.25 }, { yPercent: 0, scale: 1, duration: 0.25 }, 0)
-        .fromTo(cap, { y: 0, rotation: 10 }, { y: () => -stage.offsetHeight * (wide ? 0.3 : 0.2), rotation: -16, duration: 0.3 }, 0.12);
+      // unscrew (small twist), lift, and turn: closed side view hands over to the tilted render mid-air
+      tl.fromTo(cap, { y: 0 }, { y: () => -stage.offsetHeight * (wide ? 0.3 : 0.2), duration: 0.3 }, 0.1)
+        .fromTo(capClosed, { opacity: 1, rotation: 0 }, { rotation: -7, duration: 0.12 }, 0.1)
+        .to(capClosed, { opacity: 0, duration: 0.07 }, 0.19)
+        .fromTo(capOpen, { opacity: 0, rotation: 4, scale: 0.92 }, { opacity: 1, rotation: -14, scale: 1, duration: 0.2 }, 0.19);
       els.forEach((el, i) => {
         const z = Number(el.dataset.z);
         tl.from(el, {
@@ -129,8 +134,15 @@ export default function InsideScene() {
         <div className="absolute inset-x-0 bottom-[-4vh] z-[3] flex justify-center pointer-events-none" role="img" aria-label="ZebraThrive AM capsules bottle with its cap lifting off">
           <img className="body-img block h-[46vh] w-auto" src="/images/plx/am-body-v2.webp" alt="" width={530} height={1000} loading="lazy" />
         </div>
-        <div className="absolute inset-x-0 bottom-[35.3vh] z-[4] flex justify-center pointer-events-none" aria-hidden="true">
-          <img className="cap-img block h-[15.6vh] w-auto" src="/images/plx/am-cap-v2.webp" alt="" width={415} height={340} loading="lazy" />
+        {/* Cap: drawn side-view cap sits screwed on (sized to the neck threads), then
+            cross-fades into the rendered tilted cap as it lifts and turns. */}
+        <div className="absolute inset-x-0 bottom-[33.72vh] z-[4] flex justify-center pointer-events-none" aria-hidden="true">
+          <div className="cap-group relative w-[18.95vh] h-[8.88vh]">
+            <img className="cap-closed absolute inset-0 w-full h-full" src="/images/plx/am-cap-closed.webp" alt="" width={412} height={193} loading="lazy" />
+            <div className="absolute inset-0 flex items-center justify-center overflow-visible">
+              <img className="cap-open block max-w-none h-[16.05vh] w-auto" src="/images/plx/am-cap-v2.webp" alt="" width={415} height={340} loading="lazy" />
+            </div>
+          </div>
         </div>
 
       </div>
