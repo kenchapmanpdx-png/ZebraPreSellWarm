@@ -19,21 +19,38 @@ const NAMES = [
   'Chlorogenic acid', 'Niacinamide', 'R5P',
 ];
 
-type Item = { kind: 'chip' | 'pill'; label?: string; x: number; y: number; z: number; r: number };
+type Item = { kind: 'chip' | 'pill'; label?: string; x: number; y: number; z: number; r: number; xm?: number; ym?: number };
 
 function makeItems(): Item[] {
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const items: Item[] = [];
   const place = (kind: Item['kind'], label?: string) => {
-    // ring-ish spread, keep a clear lane in the centre column for the bottle
-    // spread across the width; keep the bottle lane (|x| < 13vw) and the headline band clear
-    let x = (rnd() * 2 - 1) * 44;
-    if (Math.abs(x) < 13) x = Math.sign(x || 1) * (13 + rnd() * 8);
-    const y = -12 + rnd() * 40;
-    items.push({ kind, label, x, y, z: rnd(), r: (rnd() - 0.5) * 70 });
+    // spread across the width; keep the bottle lane (|x| < 13vw) clear; chips keep apart so names stay legible
+    let best: { x: number; y: number } | null = null;
+    for (let t = 0; t < 80; t++) {
+      const lane = kind === 'chip' ? 21 : 12;      // chips are wide: keep their centres further from the bottle
+      let x = (rnd() * 2 - 1) * 42;
+      if (Math.abs(x) < lane) x = Math.sign(x || 1) * (lane + rnd() * (42 - lane));
+      const y = -8 + rnd() * 36;
+      const clash = kind === 'chip' && items.some((o) => o.kind === 'chip' && Math.abs(o.x - x) < 17 && Math.abs(o.y - y) < 7);
+      best = { x, y };
+      if (!clash) break;
+    }
+    items.push({ kind, label, x: best!.x, y: best!.y, z: rnd(), r: (rnd() - 0.5) * 70 });
   };
-  NAMES.forEach((n) => place('chip', n));
+  // chips: fixed staggered slots, two columns each side of the bottle, so no name covers another
+  const slots: Array<{ x: number; y: number }> = [];
+  for (let r = 0; r < 7; r++) for (const side of [-1, 1]) for (const c of [0, 1]) {
+    slots.push({ x: side * (c ? 39 : 24), y: -7 + r * 6 + (c ? 3 : 0) });
+  }
+  NAMES.forEach((n, i) => {
+    const sl = slots[i];
+    // phones show every other item: one column each side, outside the bottle
+    const k = i >> 1;
+    items.push({ kind: 'chip', label: n, x: sl.x + (rnd() - 0.5) * 2, y: sl.y + (rnd() - 0.5) * 1.2, z: rnd(), r: (rnd() - 0.5) * 70,
+      xm: (k % 2 ? 1 : -1) * 32, ym: -8 + (k >> 1) * 6.4 });
+  });
   for (let i = 0; i < 18; i++) place('pill');
   return items;
 }
@@ -53,30 +70,32 @@ export default function InsideScene() {
       const wide = window.matchMedia('(min-width: 768px) and (pointer: fine)').matches;
       const els = Array.from(stage.querySelectorAll<HTMLElement>('.item')).filter((el) => el.offsetParent !== null);
       const cap = stage.querySelector('.cap-group');
-      const capClosed = stage.querySelector('.cap-closed');
-      const capOpen = stage.querySelector('.cap-open');
+
       const body = stage.querySelector('.body-img');
       const tl = gsap.timeline({
         scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: true, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.inside },
         defaults: { ease: 'none' },
       });
       // unscrew (small twist), lift, and turn: closed side view hands over to the tilted render mid-air
-      tl.fromTo(cap, { y: 0 }, { y: () => -stage.offsetHeight * (wide ? 0.3 : 0.2), duration: 0.3 }, 0.1)
-        .fromTo(capClosed, { opacity: 1, rotation: 0 }, { rotation: -7, duration: 0.12 }, 0.1)
-        .to(capClosed, { opacity: 0, duration: 0.07 }, 0.19)
-        .fromTo(capOpen, { opacity: 0, rotation: 4, scale: 0.92 }, { opacity: 1, rotation: -14, scale: 1, duration: 0.2 }, 0.19);
+      tl.fromTo(cap, { y: 0, x: 0, rotation: 0 }, { keyframes: [
+          { x: -3, rotation: -3, duration: 0.04 },          // unscrew twist
+          { x: 3, rotation: 2, duration: 0.04 },
+          { x: 0, rotation: 0, duration: 0.03 },
+          { y: () => -stage.offsetHeight * (wide ? 0.2 : 0.16), x: () => stage.offsetWidth * (wide ? 0.07 : 0.05), rotation: -16, duration: 0.22 },
+        ] }, 0.1);
       els.forEach((el, i) => {
         const z = Number(el.dataset.z);
         tl.from(el, {
           xPercent: -50, yPercent: -50, x: 0, y: () => stage.offsetHeight * 0.08, scale: 0.05, rotation: 0,
-          ...(wide ? { filter: 'blur(0px)' } : {}),
+          ...(wide && el.querySelector('img') ? { filter: 'blur(0px)' } : {}),
           duration: 0.45,
         }, 0.3 + (i % 10) * 0.012);
         // depth drift after the burst: near items travel further (J7 speed ladder)
-        tl.to(el, { y: `-=${(20 + z * 110) * (wide ? 1 : 0.4)}`, duration: 0.4 }, 0.75);
+        const chip = !el.querySelector('img');      // chips drift together so they never slide into each other
+        tl.to(el, { y: `-=${(chip ? 40 : 20 + z * 110) * (wide ? 1 : 0.4)}`, duration: 0.4 }, 0.75);
       });
       tl.to(body, { y: () => -stage.offsetHeight * 0.06, duration: 0.4 }, 0.75)
-        .to(cap, { y: () => -stage.offsetHeight * (wide ? 0.36 : 0.26), duration: 0.4 }, 0.75);
+        .to(cap, { y: () => -stage.offsetHeight * (wide ? 0.23 : 0.18), duration: 0.4 }, 0.75);
 
       schedulePinRefresh();
       // pointer by depth (over-the-top: third embodiment effect)
@@ -113,12 +132,14 @@ export default function InsideScene() {
         <div className="cloud" aria-hidden="true">
           {items.map((it, i) => {
             const z = it.z;
-            const scale = 0.55 + z * 0.75;
-            const blur = (1 - z) * 3.2;
+            const scale = it.kind === 'chip' ? 0.82 + z * 0.38 : 0.55 + z * 0.75;
+            const blur = it.kind === 'chip' ? 0 : (1 - z) * 3.2;
             const style = {
-              transform: `translate(-50%, -50%) translate(${it.x}vw, ${it.y}vh) scale(${scale}) rotate(${it.kind === 'pill' ? it.r : it.r * 0.08}deg)`,
-              zIndex: Math.round(z * 10) + (z > 0.62 ? 4 : 0),
-              opacity: 0.45 + z * 0.55,
+              ['--xd' as string]: `${it.x}vw`, ['--yd' as string]: `${it.y}vh`,
+              ['--xm' as string]: `${it.xm ?? it.x}vw`, ['--ym' as string]: `${it.ym ?? it.y}vh`,
+              transform: `translate(-50%, -50%) translate(var(--x), var(--y)) scale(${scale}) rotate(${it.kind === 'pill' ? it.r : it.r * 0.08}deg)`,
+              zIndex: it.kind === 'chip' ? 20 + Math.round(z * 10) : Math.round(z * 10),   // names always in front of capsules
+              opacity: it.kind === 'chip' ? 0.78 + z * 0.22 : 0.5 + z * 0.5,
               filter: `blur(${blur.toFixed(2)}px)`,
             } as React.CSSProperties;
             return (
@@ -131,17 +152,14 @@ export default function InsideScene() {
           })}
         </div>
 
-        <div className="absolute inset-x-0 bottom-[-4vh] z-[3] flex justify-center pointer-events-none" role="img" aria-label="ZebraThrive AM capsules bottle with its cap lifting off">
-          <img className="body-img block h-[46vh] w-auto" src="/images/plx/am-body-v2.webp" alt="" width={530} height={1000} loading="lazy" />
+        <div className="absolute inset-x-0 bottom-[-4vh] z-[3] flex justify-center pointer-events-none bottle-wrap" role="img" aria-label="ZebraThrive AM capsules bottle with its cap lifting off">
+          <img className="body-img block w-auto" style={{ height: "var(--bh)" }} src="/images/plx/am-body-v2.webp" alt="" width={530} height={1000} loading="lazy" />
         </div>
-        {/* Cap: drawn side-view cap sits screwed on (sized to the neck threads), then
-            cross-fades into the rendered tilted cap as it lifts and turns. */}
-        <div className="absolute inset-x-0 bottom-[33.72vh] z-[4] flex justify-center pointer-events-none" aria-hidden="true">
-          <div className="cap-group relative w-[18.95vh] h-[8.88vh]">
-            <img className="cap-closed absolute inset-0 w-full h-full" src="/images/plx/am-cap-closed.webp" alt="" width={412} height={193} loading="lazy" />
-            <div className="absolute inset-0 flex items-center justify-center overflow-visible">
-              <img className="cap-open block max-w-none h-[16.05vh] w-auto" src="/images/plx/am-cap-v2.webp" alt="" width={415} height={340} loading="lazy" />
-            </div>
+        {/* Cap: one asset throughout (rib texture taken from the rendered cap), sized to the
+            neck threads. Unscrews (small twist), lifts and tilts. No swap mid-air. */}
+        <div className="absolute inset-x-0 z-[4] flex justify-center pointer-events-none" style={{ bottom: "calc(var(--bh) * 0.834 - 4vh - var(--bh) * 0.0140)" }} aria-hidden="true">
+          <div className="cap-group relative" style={{ width: "calc(var(--bh) * 0.412)", height: "calc(var(--bh) * 0.199)" }}>
+            <img className="cap-closed absolute inset-0 w-full h-full" src="/images/plx/am-cap-closed.webp" alt="" width={412} height={199} loading="lazy" />
           </div>
         </div>
 
