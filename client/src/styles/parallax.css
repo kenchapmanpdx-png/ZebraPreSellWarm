@@ -142,7 +142,7 @@
   color:#F4F2ED;padding:8px 14px;border-radius:999px;background:rgba(244,242,237,.08);border:1px solid rgba(244,242,237,.22);backdrop-filter:blur(2px)}
 .inside .cap-img,.inside .body-img{filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
 /* rest frame: cap already lifted */
-.inside .cap-img{transform:translateY(-30vh) rotate(-14deg)}
+.inside .cap-img{transform:translateY(-30vh) rotate(-16deg)}
 .inside .copy{position:absolute;inset:auto 0 0 0;z-index:10;text-align:center;padding:0 24px 6vh}
 .inside .copy-top{position:absolute;inset:0 0 auto 0;z-index:10;text-align:center;padding:12vh 24px 0}
 
@@ -157,7 +157,7 @@
   .inside .item-odd{display:none}
   .inside .chip{font-size:10px;padding:5px 9px}
   .inside .item img{width:52px !important}
-  .inside .cap-img{transform:translateY(-20vh) rotate(-14deg)}
+  .inside .cap-img{transform:translateY(-20vh) rotate(-16deg)}
 }
 /* L3 near travel (-48%) needs more bleed below (file 02) */
 .scene [data-plane="near"]{inset:-30% 0 -60% 0}

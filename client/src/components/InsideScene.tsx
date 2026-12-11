@@ -58,7 +58,7 @@ export default function InsideScene() {
         defaults: { ease: 'none' },
       });
       tl.fromTo(body, { yPercent: 18, scale: 1.25 }, { yPercent: 0, scale: 1, duration: 0.25 }, 0)
-        .fromTo(cap, { y: 0, rotation: 0 }, { y: () => -stage.offsetHeight * (wide ? 0.3 : 0.2), rotation: -14, duration: 0.3 }, 0.12);
+        .fromTo(cap, { y: 0, rotation: 10 }, { y: () => -stage.offsetHeight * (wide ? 0.3 : 0.2), rotation: -16, duration: 0.3 }, 0.12);
       els.forEach((el, i) => {
         const z = Number(el.dataset.z);
         tl.from(el, {
@@ -118,17 +118,17 @@ export default function InsideScene() {
               <div key={i} className={`item${i % 2 ? " item-odd" : ""}`} data-z={z.toFixed(3)} style={style}>
                 {it.kind === 'chip'
                   ? <span className="chip inline-block">{it.label}</span>
-                  : <img src="/images/plx/capsule.svg" alt="" width={120} height={48} className="block w-[88px] h-auto" />}
+                  : <img src={`/images/plx/capsule-${i % 3 ? "p1" : "p2"}.webp`} alt="" width={320} height={i % 3 ? 237 : 280} className="block w-[92px] h-auto drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)]" />}
               </div>
             );
           })}
         </div>
 
         <div className="absolute inset-x-0 bottom-[-4vh] z-[3] flex justify-center pointer-events-none" role="img" aria-label="ZebraThrive AM capsules bottle with its cap lifting off">
-          <img className="body-img block h-[46vh] w-auto" src="/images/plx/am-body.webp" alt="" width={284} height={500} loading="lazy" />
+          <img className="body-img block h-[46vh] w-auto" src="/images/plx/am-body-v2.webp" alt="" width={530} height={1000} loading="lazy" />
         </div>
-        <div className="absolute inset-x-0 bottom-[40vh] z-[3] flex justify-center pointer-events-none" aria-hidden="true">
-          <img className="cap-img block h-[8.1vh] w-auto" src="/images/plx/am-cap.webp" alt="" width={216} height={88} loading="lazy" />
+        <div className="absolute inset-x-0 bottom-[35.3vh] z-[4] flex justify-center pointer-events-none" aria-hidden="true">
+          <img className="cap-img block h-[15.6vh] w-auto" src="/images/plx/am-cap-v2.webp" alt="" width={415} height={340} loading="lazy" />
         </div>
 
       </div>
