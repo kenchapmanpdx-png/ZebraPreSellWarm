@@ -2,7 +2,7 @@
  *
  * PX-J2 pinned layered scene (parallax-depth-guide file 05).
  * Two tone-on-tone stripe planes live inside a framed block behind the quote,
- * drawn at 1:1 pixel scale (about 20% smaller than the old full-bleed cover).
+ * drawn at 1:1 pixel scale. Beige block with tan stripes, like the bottle label.
  * Pin 150% of the viewport, gentle drift inside the frame. Copy is static and
  * readable at every scroll position. Rest frame (reduced motion, tier B/C,
  * no JS) = the same composition without movement.
@@ -54,12 +54,12 @@ export default function WhyZebraScene() {
             The Zebra is the mascot for <span className="font-bold text-[#F4F2ED]">rare conditions</span>.
           </p>
           <div className="frame">
-            {/* tone-on-tone zebra coat, like the stripes on the label: a shade lighter than the green */}
+            {/* tone-on-tone zebra coat, like the stripes on the bottle label: tan on beige */}
             <div data-plane="far"><img src="/images/plx/zebra-far.webp" alt="" width={1600} height={1000} loading="lazy" /></div>
             <div data-plane="mid"><img src="/images/plx/zebra-mid.webp" alt="" width={1600} height={1000} loading="lazy" /></div>
-            <blockquote className="font-serif text-2xl md:text-4xl leading-snug text-[#F4F2ED] max-w-3xl mx-auto [text-wrap:balance]">
+            <blockquote className="font-serif text-2xl md:text-4xl leading-snug text-[#0F2A22] max-w-3xl mx-auto [text-wrap:balance]">
               Medical schools teach, <span className="italic">"When you hear hoofbeats, think horses,"</span>{' '}
-              <span className="text-[#EDB696] italic">but sometimes, it's a Zebra.</span>
+              <span className="text-[#9A5535] italic">but sometimes, it's a Zebra.</span>
             </blockquote>
           </div>
         </div>

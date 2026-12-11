@@ -65,7 +65,7 @@
 .scene [data-plane="far"]{z-index:0}.scene [data-plane="mid"]{z-index:2}.scene [data-plane="near"]{z-index:4}
 .scene .copy{position:relative;z-index:10;height:100%;display:grid;place-content:center;text-align:center;padding:0 clamp(20px,8vw,140px)}
 .scene .stage{background:#0B211B}
-.scene .frame{position:relative;isolation:isolate;overflow:clip;width:min(100%,64rem);margin:0 auto;padding:clamp(48px,7vw,88px) clamp(24px,6vw,80px);border-radius:28px;background:#0F2A22;border:1px solid rgba(244,242,237,.10);box-shadow:0 40px 90px -40px rgba(0,0,0,.65),inset 0 0 80px rgba(11,33,27,.55)}
+.scene .frame{position:relative;isolation:isolate;overflow:clip;width:min(100%,64rem);margin:0 auto;padding:clamp(48px,7vw,88px) clamp(24px,6vw,80px);border-radius:28px;background:#EFE7DA;border:1px solid rgba(244,242,237,.35);box-shadow:0 40px 90px -40px rgba(0,0,0,.7),inset 0 0 70px rgba(176,150,118,.28)}
 .scene .frame [data-plane] img{object-fit:none}
 .scene .frame blockquote{position:relative;z-index:10}
 @media (max-width:767px){ .scene .copy{padding:0 16px} .scene .frame{border-radius:22px} }
