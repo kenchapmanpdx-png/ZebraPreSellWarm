@@ -77,7 +77,7 @@ export default function InsideScene() {
       const bodyH = () => (stage.querySelector<HTMLElement>('.body-img')?.offsetHeight ?? 0);
       const clearPx = () => bodyH() * 0.11;
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: 0.6, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.inside },   // scrub smoothing: glides between wheel steps
+        scrollTrigger: { trigger: stage, start: 'top top', end: '+=250%', pin: true, scrub: 1, invalidateOnRefresh: true, refreshPriority: PIN_PRIORITY.inside },   // scrub smoothing: glides between wheel steps
         defaults: { ease: 'none' },
       });
       els.forEach((el, i) => {
@@ -98,29 +98,40 @@ export default function InsideScene() {
       // Lid: 48 pre-rendered frames of a real 3D cap (one sprite sheet), drawn on a 2D canvas.
       // No WebGL needed, so it looks the same everywhere. Frame 0 (closed, upright) is also the
       // static image shown until the sheet loads and in the rest frame.
-      const FRAMES = 48, COLS = 8, F = 400;
-      const capState = { f: 0 };
+      const FRAMES = 64, COLS = 8, F = 400;
       const cv = stage.querySelector<HTMLCanvasElement>('.cap-canvas');
       const rest = stage.querySelector<HTMLElement>('.cap-rest');
       const ctx = cv?.getContext('2d') ?? null;
       const sheet = new Image();
-      let last = -1;
-      const draw = () => {
+      let lastF = -1;
+      const blit = (i: number) => ctx!.drawImage(sheet, (i % COLS) * F, Math.floor(i / COLS) * F, F, F, 0, 0, F, F);
+      // fractional frames: neighbouring frames are cross-faded, so the turn has no visible steps
+      const draw = (f: number) => {
         if (!ctx || !sheet.complete || !sheet.naturalWidth) return;
-        const i = Math.max(0, Math.min(FRAMES - 1, Math.round(capState.f)));
-        if (i === last) return;
-        last = i;
-        ctx.clearRect(0, 0, F, F);
-        ctx.drawImage(sheet, (i % COLS) * F, Math.floor(i / COLS) * F, F, F, 0, 0, F, F);
+        f = Math.max(0, Math.min(FRAMES - 1, f));
+        if (Math.abs(f - lastF) < 0.004) return;
+        lastF = f;
+        const i = Math.floor(f), frac = f - i;
+        ctx.globalAlpha = 1; ctx.clearRect(0, 0, F, F); blit(i);
+        if (frac > 0.01 && i + 1 < FRAMES) { ctx.globalAlpha = frac; blit(i + 1); ctx.globalAlpha = 1; }
       };
-      sheet.onload = () => { draw(); if (last >= 0 && rest) rest.style.visibility = 'hidden'; };
+      // One continuous path from closed to the final position (no stops between phases):
+      // rise straight off the neck, then arc up and away while turning, then a slow drift.
+      const ss = (a: number, b: number, t: number) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); };
+      const T0 = 0.08, T1 = 1.15;
+      const path = { p: 0 };
+      const place = () => {
+        const t = T0 + path.p * (T1 - T0);
+        const H = stage.offsetHeight, W = stage.offsetWidth;
+        const rise = ss(0.08, 0.34, t), away = ss(0.19, 0.66, t), drift = ss(0.5, 1.15, t);
+        const y = clearPx() * rise + (H * (wide ? 0.2 : 0.16) - clearPx()) * away + H * 0.03 * drift;
+        const x = W * (wide ? 0.07 : 0.05) * away;
+        gsap.set(cap, { x, y: -y, force3D: true });
+        draw((FRAMES - 1) * ss(0.27, 0.68, t));
+      };
+      sheet.onload = () => { lastF = -1; place(); if (rest) rest.style.visibility = 'hidden'; };
       sheet.src = '/images/plx/cap-frames.webp';
-      const H = () => stage.offsetHeight, W = () => stage.offsetWidth;
-      tl.to(cap, { y: () => -clearPx() * 0.06, duration: 0.11, ease: 'sine.inOut' }, 0.1)            // unscrew: rises one thread pitch
-        .to(cap, { y: () => -clearPx(), duration: 0.12, ease: 'power1.inOut' }, 0.21)               // straight up until the rim clears the neck
-        .to(cap, { y: () => -H() * (wide ? 0.2 : 0.16), x: () => W() * (wide ? 0.07 : 0.05), duration: 0.18, ease: 'power2.out' }, 0.33)   // then away
-        .to(capState, { f: FRAMES - 1, duration: 0.18, ease: 'power2.out', onUpdate: draw }, 0.33)  // and tilt, underside to viewer
-        .to(cap, { y: () => -H() * (wide ? 0.23 : 0.18), duration: 0.4 }, 0.75);
+      tl.to(path, { p: 1, duration: T1 - T0, ease: 'none', onUpdate: place }, T0);
       const cleanupCap = () => { sheet.onload = null; if (rest) rest.style.visibility = ''; };
 
       // pointer by depth (over-the-top: third embodiment effect)
