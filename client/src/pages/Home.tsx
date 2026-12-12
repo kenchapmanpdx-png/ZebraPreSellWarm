@@ -20,8 +20,13 @@ import Footer from '@/components/Footer';
 import IngredientLinks from '@/components/IngredientLinks';
 import Hero from '@/components/Hero';
 import Capsule from './Capsule';
+import Daylight, { useSunlight } from './Daylight';
+import { followScroll } from './followScroll';
+import { Heartline } from './Keepsakes';
+import TurningBottle from './TurningBottle';
 import '@fontsource-variable/playfair-display/wght-italic.css';
 import './ritual.css';
+import './atelier.css';
 
 const parts = [
   {
@@ -47,7 +52,7 @@ const parts = [
 const quality = [
   [
     'Ingredient forms and doses',
-    'We name the exact form of each active ingredient and publish the amount in the daily serving. That includes methylcobalamin for vitamin B12 and sodium ascorbate for vitamin C.',
+    'We name the exact form of each active ingredient and publish the amount in the daily serving. For example, the AM serving includes 1,000 mcg of vitamin B12 as methylcobalamin.',
     '/ingredients',
     'See all 26 ingredients',
   ],
@@ -149,9 +154,11 @@ function Header({ join }: { join: () => void }) {
 }
 
 function Welcome({ join, choose }: { join: () => void; choose: (index: number) => void }) {
+  const scene = useRef<HTMLElement>(null);
+  useSunlight(scene);
   return (
     <>
-      <section className="rt-intro" data-plx-stage="morning">
+      <section ref={scene} className="rt-intro" data-plx-stage="morning">
         <div className="rt-wrap">
           <div className="rt-message" data-plx-guard="">
             <div className="rt-kicker">
@@ -165,7 +172,22 @@ function Welcome({ join, choose }: { join: () => void; choose: (index: number) =
               <em>
                 sensitive
                 <br />
-                systems.
+                <span className="rt-script">
+                  systems.
+                  <svg
+                    viewBox="0 0 300 26"
+                    preserveAspectRatio="none"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      pathLength="1"
+                      d="M3 21 Q118 -3 283 10 C302 11 299 13 284 13 Q176 10 108 21"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
               </em>
             </h1>
             <p>
@@ -197,6 +219,7 @@ function Welcome({ join, choose }: { join: () => void; choose: (index: number) =
               alt="ZebraThrive AM capsules, Daily Powder and PM capsules in amber bottles on sunlit stone"
             />
           </picture>
+          <Daylight />
           {parts.map(({ name }, i) => (
             <a
               key={name}
@@ -205,7 +228,11 @@ function Welcome({ join, choose }: { join: () => void; choose: (index: number) =
               onClick={() => choose(i)}
               aria-label={'Explore ' + name}
             >
-              <Plus size={17} strokeWidth={2} />
+              <span className="rt-sheen" aria-hidden="true" />
+              <span className="rt-hint" aria-hidden="true">
+                <span>{name}</span>
+                <Plus size={17} strokeWidth={2} />
+              </span>
             </a>
           ))}
         </div>
@@ -236,6 +263,7 @@ function Welcome({ join, choose }: { join: () => void; choose: (index: number) =
 
 export default function Home() {
   const [selected, select] = useState(0);
+  const [panel, setPanel] = useState(0);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -244,7 +272,13 @@ export default function Home() {
     const constrained =
       (navigator.hardwareConcurrency || 4) <= 2 ||
       new URLSearchParams(location.search).get('tier') === 'C';
-    const update = () => page.toggleAttribute('data-motion', !mq.matches && !constrained);
+    let stopScroll: (() => void) | undefined;
+    const update = () => {
+      const enabled = !mq.matches && !constrained;
+      page.toggleAttribute('data-motion', enabled);
+      stopScroll?.();
+      stopScroll = enabled ? followScroll(page) : undefined;
+    };
     update();
     mq.addEventListener('change', update);
     const focus = () => {
@@ -256,6 +290,7 @@ export default function Home() {
     return () => {
       window.removeEventListener('hashchange', focus);
       mq.removeEventListener('change', update);
+      stopScroll?.();
     };
   }, []);
   const join = () => setOpen(true);
@@ -264,7 +299,7 @@ export default function Home() {
       <Header join={join} />
       <main id="main-content">
         <Welcome join={join} choose={select} />
-        <section id="products" className="rt-formula" data-plx-stage="capsule">
+        <section id="products" className="rt-formula" data-part={selected} data-plx-stage="capsule">
           <div className="rt-wrap rt-pair">
             <div className="rt-system">
               <div className="rt-kicker">
@@ -300,7 +335,7 @@ export default function Home() {
                 Explore the ingredients <ArrowUpRight size={17} />
               </a>
             </div>
-            <Capsule selected={selected} />
+            <Capsule selected={selected} options={parts} choose={select} />
           </div>
         </section>
         <section id="story" className="rt-story">
@@ -317,6 +352,7 @@ export default function Home() {
                   alt="Ken Chapman with his daughter Ava at the beach"
                 />
               </div>
+              <Heartline />
               <figcaption>Ken &amp; Ava</figcaption>
             </figure>
             <div>
@@ -354,6 +390,11 @@ export default function Home() {
             src="/ritual/herd.webp"
             alt="Two zebras standing close together in the morning light"
           />
+          <div className="rt-pollen" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
           <div className="rt-wrap">
             <div>
               <h2>
@@ -370,24 +411,29 @@ export default function Home() {
         </section>
         <section id="quality" className="rt-standards">
           <div className="rt-wrap rt-pair">
-            <div>
+            <div className="rt-explainer">
               <div className="rt-kicker">
                 <span />
                 Our standards
               </div>
               <h2>
-                Read past <br />
-                <em>the front label.</em>
+                Read past <em>the front label.</em>
               </h2>
               <p>
                 When you’re sensitive to what goes into a supplement, the smallest details can
                 change your decision.
               </p>
             </div>
+            <TurningBottle face={panel} onFace={setPanel} />
             <div className="rt-answers">
               {quality.map(([name, text, url, link], i) => (
-                <details key={name} open={i === 0}>
-                  <summary>
+                <details key={name} open={panel === i + 1}>
+                  <summary
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setPanel(panel === i + 1 ? 0 : i + 1);
+                    }}
+                  >
                     {name}
                     <Plus />
                   </summary>

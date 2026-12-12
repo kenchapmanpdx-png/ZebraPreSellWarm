@@ -243,14 +243,6 @@
   width: 33px;
   border-radius: 50%;
   padding: 7px;
-  background: #fffcf3;
-  box-shadow:
-    0 0 0 5px #fff9e955,
-    0 3px 15px #32170744;
-  transition:
-    background-color 0.25s,
-    color 0.25s,
-    box-shadow 0.25s;
 }
 .rt-spot-0 {
   left: 48.8%;
@@ -304,13 +296,6 @@
     background: #24513f;
     box-shadow: 0 6px 22px #172c201a;
   }
-  .rt-spot:hover svg {
-    background: var(--ink);
-    color: white;
-    box-shadow:
-      0 0 0 7px #fffb,
-      0 4px 17px #32170733;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.ritual) {
@@ -322,15 +307,6 @@
   .rt-nav-join:hover svg,
   .rt-link:hover svg {
     transform: translate(2px, -2px);
-  }
-  .ritual[data-motion] .rt-spot svg {
-    animation: rt-pulse 0.8s var(--ease) both;
-  }
-  .ritual[data-motion] .rt-spot-1 svg {
-    animation-delay: 0.12s;
-  }
-  .ritual[data-motion] .rt-spot-2 svg {
-    animation-delay: 0.24s;
   }
 }
 @keyframes rt-pulse {
@@ -719,7 +695,7 @@
   transform: rotate(34deg);
 }
 .rt-capsule img,
-.rt-capsule canvas {
+.rt-orbit canvas {
   display: block;
   width: 100%;
   height: auto;
@@ -755,7 +731,7 @@
 .rt-capsule[data-part='1'] .rt-orbit {
   transform: rotate(-16deg);
 }
-.rt-capsule[data-part='1'] img {
+.rt-capsule[data-part='1'] .rt-orbit img {
   opacity: 0;
 }
 .rt-capsule[data-part='1'] canvas:first-child {
@@ -768,11 +744,11 @@
   transform: rotate(-30deg);
 }
 .rt-capsule[data-part='2'] .rt-shell img {
-  filter: brightness(1.4) saturate(0.35);
+  filter: brightness(1.04) saturate(0.35);
 }
 @media (prefers-reduced-motion: no-preference) {
   .ritual[data-motion]
-    :is(.rt-orbit, .rt-capsule canvas, .rt-answers summary svg, .rt-parts button svg:last-child) {
+    :is(.rt-orbit, .rt-orbit canvas, .rt-answers summary svg, .rt-parts button svg:last-child) {
     transition: transform 0.65s var(--ease);
   }
   .ritual[data-motion] .rt-capsule img {
@@ -801,7 +777,8 @@
     }
     /* Give the near and far grains separate paths as the two halves part. */
     .ritual[data-motion] .rt-dust canvas {
-      animation: rt-drift 1ms linear both;
+      animation: rt-drift linear both;
+      animation-duration: 1ms;
       animation-timeline: --formula;
       animation-range: cover 15% cover 80%;
     }

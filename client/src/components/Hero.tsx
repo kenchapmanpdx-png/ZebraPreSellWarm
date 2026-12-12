@@ -1,6 +1,7 @@
 /* client/src/components/Hero.tsx */
 import React, { useState, useRef } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
+import { Savannah } from '@/pages/Keepsakes';
 import { trackLead } from '@/lib/metaPixel';
 import { trackGa } from '@/lib/analytics';
 
@@ -62,6 +63,7 @@ export default function Hero() {
   };
   return (
     <section className="rt-reserve" id="waitlist">
+      <Savannah />
       <div className="rt-wrap">
         <h2>
           Join the <em>waitlist.</em>
