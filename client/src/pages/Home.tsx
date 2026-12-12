@@ -1,107 +1,419 @@
-/* client/src/pages/Home.tsx */
-import { useEffect } from 'react';
-import { Link } from "wouter"; // Added for the button link
-import { ArrowRight } from "lucide-react"; // Added for the button icon
-import Navigation from '@/components/Navigation';
-import Hero from '@/components/Hero';
-import WhyZebraMascot from '@/components/WhyZebraMascot';
-import OurStory from '@/components/OurStory';
-import ProductGrid from '@/components/ProductGrid';
-import ExclusionsBlock from '@/components/ExclusionsBlock';
-import Footer from '@/components/Footer';
-import FloatingCTA from '@/components/FloatingCTA';
-import BrandByNumbers from '@/components/BrandByNumbers';
-import IngredientLinks from '@/components/IngredientLinks';
-
-// Direct imports - these were lazy-loaded but the prerender engine ships
-// the Suspense fallback (empty div) for them, so 8 FAQs, the Collagen
-// Shredder science framing, and Quality Standards were
-// invisible to Google/Ahrefs/AudioEye. Loading directly ensures they
-// appear in the prerendered HTML.
-import CollagenScienceSection from '@/components/CollagenScienceSection';
-import QualityStandards from '@/components/QualityStandards';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CircleCheck,
+  FlaskConical,
+  Leaf,
+  Menu,
+  Moon,
+  Plus,
+  ShieldCheck,
+  Sun,
+  Waves,
+  X,
+} from 'lucide-react';
+import WaitlistModal from '@/components/WaitlistModal';
 import FAQ from '@/components/FAQ';
+import Footer from '@/components/Footer';
+import IngredientLinks from '@/components/IngredientLinks';
+import Hero from '@/components/Hero';
+import Capsule from './Capsule';
+import '@fontsource-variable/playfair-display/wght-italic.css';
+import './ritual.css';
 
-export default function Home() {
-  // Focus the hero email input when navigating with #hero-waitlist-email hash
-  // (e.g., 'Reserve the Full System' CTA on the ProductGrid)
+const parts = [
+  {
+    name: 'AM Capsules',
+    icon: Sun,
+    size: '90 capsules',
+    text: 'Three morning capsules bring together B vitamins, vitamins D3 and K2, copper and manganese. Pine bark, grape seed and zinc carnosine are split between the morning and evening capsules.',
+  },
+  {
+    name: 'Daily Powder',
+    icon: Waves,
+    size: '60 scoops',
+    text: 'The larger ingredients get their own space. Two scoops a day, one in the morning and one in the evening, provide magnesium, vitamin C, taurine, PEA, quercetin phytosome and chlorogenic acid.',
+  },
+  {
+    name: 'PM Capsules',
+    icon: Moon,
+    size: '90 capsules',
+    text: 'Three evening capsules contain nicotinamide riboside, L-theanine, pantothenic acid, biotin, selenium, boron and molybdenum, plus the second portion of pine bark, grape seed and zinc carnosine.',
+  },
+];
+
+const quality = [
+  [
+    'Ingredient forms and doses',
+    'We name the exact form of each active ingredient and publish the amount in the daily serving. That includes methylcobalamin for vitamin B12 and sodium ascorbate for vitamin C.',
+    '/ingredients',
+    'See all 26 ingredients',
+  ],
+  [
+    'Excipients and carriers',
+    'The capsule shells are plant-based HPMC. We use rice hull concentrate and L-leucine in place of magnesium stearate. Some carriers are still being confirmed with suppliers. Check the current list for updates before deciding what works for you.',
+    '/excipients',
+    'Review confirmed and pending details',
+  ],
+  [
+    'Manufacturing and testing',
+    'Before production, each ingredient lot will be checked against its Certificate of Analysis and our written specifications. Our manufacturer will test each finished batch before release.',
+    '/our-promise',
+    'Read our quality commitments',
+  ],
+];
+
+function Header({ join }: { join: () => void }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const focusHeroEmail = () => {
-      if (window.location.hash === '#hero-waitlist-email') {
-        const el = document.getElementById('hero-waitlist-email') as HTMLInputElement | null;
-        if (el) {
-          el.focus({ preventScroll: false });
-        }
+    const nav = header.current!;
+    const scroll = () => nav.classList.toggle('rt-scrolled', window.scrollY > 32);
+    scroll();
+    window.addEventListener('scroll', scroll, { passive: true });
+    return () => window.removeEventListener('scroll', scroll);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => {
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        trigger.current?.focus();
       }
     };
-    // Run on mount and on subsequent hash changes
-    focusHeroEmail();
-    window.addEventListener('hashchange', focusHeroEmail);
-    return () => window.removeEventListener('hashchange', focusHeroEmail);
-  }, []);
-
-  // Scroll observer for fade-in animations
-  useEffect(() => {
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('appear');
-        }
-      });
+    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
     };
-    const observer = new IntersectionObserver(observerCallback, { threshold: 0.1 });
-    const animatedElements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right');
-    animatedElements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
+  }, [open]);
   return (
-    <div className="min-h-screen bg-[#EBE8E1] selection:bg-[#B36B4D]/20">
-      {/* GLOBAL NAVIGATION */}
-      <Navigation />
+    <header ref={header} className="rt-nav" data-open={open}>
+      <div className="rt-wrap">
+        <a
+          href="#start"
+          className="rt-logo"
+          aria-label="ZebraThrive home"
+          onClick={() => setOpen(false)}
+        >
+          <svg viewBox="0 0 90 94" fill="currentColor" aria-hidden="true">
+            <path d="M3 56C10 34 24 8 46 1L42 12C22 22 21 45 3 56ZM2 61l6-5C0 77 22 69 27 86 16 76-4 81 2 61Z" />
+            <path d="M11 52l4-4c2 25 19 18 20 45l-3-1C29 71 6 78 11 52ZM17 45l4-6c4 20 21 26 23 42C34 73 17 61 17 45ZM23 35l4-6c2 24 22 32 21 51l-3-7C40 61 24 55 23 35ZM29 26l5-6c-1 16 7 30 12 38l1 9C40 58 29 44 29 26ZM36 18l5-4c-1 15 1 24 4 31l1 9C39 44 35 29 36 18ZM43 13c3-14 11-16 11-8l-3 6-1-6-3 12-4 2ZM43 21l4-2-4 17ZM54 15c1-11 9-18 9 2l-3-2-1-7-1 7Z" />
+            <path
+              fillRule="evenodd"
+              d="M51 17c14-4 22 23 31 34l-4 1C70 40 64 20 51 17ZM50 19l9 12 4-1 6 12-12-5-8-13ZM48 27l5 7c-4 7-6 12-4 29-6-13-2-28-1-36ZM55 37l5 4c-6 4-7 11-5 23-6-6-4-18 0-27ZM62 42l9 3-13 4c0-3 1-5 4-7ZM58 52c5-5 12-5 15-2-9 1-14 4-13 14-3-3-3-8-2-12ZM62 60c1-6 8-9 13-7-6 3-10 4-11 12ZM66 64c0-5 6-7 11-7l-1 4c-8 0-6 4-6 6ZM71 66c0-4 9 0 8-12l5-2c9 9 6 25-4 26-7 1-10-7-9-12ZM81 66c-1 5 6 1 3-3Z"
+            />
+          </svg>
+          ZebraThrive
+        </a>
+        <button
+          className="rt-menu"
+          type="button"
+          ref={trigger}
+          aria-label={open ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={open}
+          aria-controls="ritual-links"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav aria-label="Main" id="ritual-links" onClick={() => setOpen(false)}>
+          <a href="#products">The System</a>
+          <a href="#story">Our Story</a>
+          <a href="/ingredients">Ingredients</a>
+          <a href="#quality">Our Standards</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <button
+          type="button"
+          className="rt-button rt-nav-join"
+          onClick={() => {
+            setOpen(false);
+            join();
+          }}
+        >
+          Join the waitlist <ArrowUpRight size={17} />
+        </button>
+      </div>
+    </header>
+  );
+}
 
+function Welcome({ join, choose }: { join: () => void; choose: (index: number) => void }) {
+  return (
+    <>
+      <section className="rt-intro" data-plx-stage="morning">
+        <div className="rt-wrap">
+          <div className="rt-message" data-plx-guard="">
+            <div className="rt-kicker">
+              <span />
+              For the zebra community
+            </div>
+            <h1>
+              Daily nutrients,
+              <br />
+              built for{' '}
+              <em>
+                sensitive
+                <br />
+                systems.
+              </em>
+            </h1>
+            <p>
+              ZebraThrive is a three-part supplement system for the EDS, POTS and MCAS community.
+              Every ingredient form and dose is disclosed.
+            </p>
+            <div className="rt-actions">
+              <button className="rt-button" type="button" onClick={join}>
+                Join the waitlist <ArrowRight size={19} />
+              </button>
+              <a className="rt-link" href="#products">
+                Explore the system
+              </a>
+            </div>
+            <div className="rt-note">
+              <Check size={16} /> First access and founder pricing on the first batch
+            </div>
+          </div>
+        </div>
+        <div className="rt-still" data-plane="products">
+          <picture>
+            <source srcSet="/ritual/morning-small.webp" media="(max-width: 760px)" />
+            <img
+              loading="eager"
+              {...{ fetchpriority: 'high' }}
+              src="/ritual/morning.webp"
+              width="1536"
+              height="1024"
+              alt="ZebraThrive AM capsules, Daily Powder and PM capsules in amber bottles on sunlit stone"
+            />
+          </picture>
+          {parts.map(({ name }, i) => (
+            <a
+              key={name}
+              className={'rt-spot rt-spot-' + i}
+              href="#products"
+              onClick={() => choose(i)}
+              aria-label={'Explore ' + name}
+            >
+              <Plus size={17} strokeWidth={2} />
+            </a>
+          ))}
+        </div>
+      </section>
+      <div className="rt-proof">
+        <div className="rt-wrap">
+          <a href="#ingredients">
+            <Leaf />
+            26 active ingredients
+          </a>
+          <a href="#quality">
+            <CircleCheck />
+            Every dose disclosed
+          </a>
+          <a href="/our-promise">
+            <FlaskConical />
+            No proprietary blends
+          </a>
+          <a href="/excipients">
+            <ShieldCheck />
+            Confirmed excipients listed
+          </a>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function Home() {
+  const [selected, select] = useState(0);
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const page = root.current!;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const constrained =
+      (navigator.hardwareConcurrency || 4) <= 2 ||
+      new URLSearchParams(location.search).get('tier') === 'C';
+    const update = () => page.toggleAttribute('data-motion', !mq.matches && !constrained);
+    update();
+    mq.addEventListener('change', update);
+    const focus = () => {
+      if (location.hash === '#hero-waitlist-email')
+        document.getElementById('hero-waitlist-email')?.focus();
+    };
+    focus();
+    window.addEventListener('hashchange', focus);
+    return () => {
+      window.removeEventListener('hashchange', focus);
+      mq.removeEventListener('change', update);
+    };
+  }, []);
+  const join = () => setOpen(true);
+  return (
+    <div ref={root} id="start" className="ritual">
+      <Header join={join} />
       <main id="main-content">
-        {/* ... (Hero) */}
-        <Hero />
-
-        {/* 1.5. WHY ZEBRA - Brand Mascot Block */}
-        <div className="px-6 py-12 bg-[#EBE8E1] relative z-20 -mt-12 md:-mt-20 mb-8">
-          <WhyZebraMascot />
+        <Welcome join={join} choose={select} />
+        <section id="products" className="rt-formula" data-plx-stage="capsule">
+          <div className="rt-wrap rt-pair">
+            <div className="rt-system">
+              <div className="rt-kicker">
+                <span />
+                The daily system
+              </div>
+              <h2>
+                Three parts. <br />
+                <em>One routine.</em>
+              </h2>
+              <p>
+                One 30-day supply, sold together. Choose a part to see where it fits in your day.
+              </p>
+              <div className="rt-parts">
+                {parts.map(({ name, icon: Icon, text, size }, i) => (
+                  <div key={name}>
+                    <button
+                      type="button"
+                      aria-controls={'part-' + i}
+                      aria-expanded={selected === i}
+                      onClick={() => select(selected === i ? -1 : i)}
+                    >
+                      <Icon size={24} /> {name} <span>{size}</span>
+                      <Plus size={20} />
+                    </button>
+                    <p id={'part-' + i} hidden={selected !== i}>
+                      {text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <a href="/ingredients" className="rt-link">
+                Explore the ingredients <ArrowUpRight size={17} />
+              </a>
+            </div>
+            <Capsule selected={selected} />
+          </div>
+        </section>
+        <section id="story" className="rt-story">
+          <div className="rt-wrap rt-pair">
+            <figure>
+              <div className="rt-portrait">
+                <img
+                  src="/images/ken-and-ava.webp"
+                  srcSet="/images/ken-and-ava-600.webp 600w, /images/ken-and-ava.webp 1153w"
+                  sizes="(max-width: 860px) 90vw, 42vw"
+                  loading="lazy"
+                  width={1153}
+                  height={768}
+                  alt="Ken Chapman with his daughter Ava at the beach"
+                />
+              </div>
+              <figcaption>Ken &amp; Ava</figcaption>
+            </figure>
+            <div>
+              <div className="rt-kicker">
+                <span />
+                Our story
+              </div>
+              <h2>
+                It started <em>with Ava.</em>
+              </h2>
+              <p>
+                My daughter Ava lives with scoliosis, hEDS, POTS and MCAS. Finding a supplement she
+                could tolerate meant reading every label, right down to the ingredients in the
+                capsule shell.
+              </p>
+              <p>
+                I wanted other families to see what’s in each bottle, how much of it we use, and
+                which details we’re still checking with suppliers. That’s why I started ZebraThrive.
+              </p>
+              <blockquote>
+                “If it’s not good enough for Ava, it’s not good enough for you. And it’s not going
+                in.”
+              </blockquote>
+              <div className="rt-byline">
+                Ken Chapman <span>Founder, ZebraThrive</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="rt-herd" data-plx-drift="">
+          <img
+            loading="lazy"
+            width="1774"
+            height="887"
+            src="/ritual/herd.webp"
+            alt="Two zebras standing close together in the morning light"
+          />
+          <div className="rt-wrap">
+            <div>
+              <h2>
+                Sometimes, <br />
+                it’s a <em>zebra.</em>
+              </h2>
+              <p>
+                Medical students learn to think of horses when they hear hoofbeats. The zebra has
+                become a symbol for people whose rare conditions are easy to overlook.
+              </p>
+              <p>If that’s you or someone you love, welcome to the herd.</p>
+            </div>
+          </div>
+        </section>
+        <section id="quality" className="rt-standards">
+          <div className="rt-wrap rt-pair">
+            <div>
+              <div className="rt-kicker">
+                <span />
+                Our standards
+              </div>
+              <h2>
+                Read past <br />
+                <em>the front label.</em>
+              </h2>
+              <p>
+                When you’re sensitive to what goes into a supplement, the smallest details can
+                change your decision.
+              </p>
+            </div>
+            <div className="rt-answers">
+              {quality.map(([name, text, url, link], i) => (
+                <details key={name} open={i === 0}>
+                  <summary>
+                    {name}
+                    <Plus />
+                  </summary>
+                  <p>{text}</p>
+                  <a className="rt-link" href={url}>
+                    {link}
+                    <ArrowUpRight size={17} />
+                  </a>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+        <div id="ingredients" className="rt-index rt-wrap">
+          <details>
+            <summary>
+              All 26 active ingredients <Plus />
+            </summary>
+            <IngredientLinks />
+          </details>
         </div>
-
-        {/* 2. OUR STORY - Ken & Ava. Placed right after the hero so the
-                  founder story answers "why trust them" before the
-                  manufacturing detail. */}
-        <OurStory />
-
-        {/* 3. QUALITY STANDARDS - manufacturing integrity */}
-        <QualityStandards />
-
-        {/* 3.5. EXCLUSIONS - what's NOT in the formula. */}
-        <ExclusionsBlock />
-
-        {/* 3.75. BY THE NUMBERS - animated stat band (26 / 100% / 11 / 0) */}
-        <BrandByNumbers />
-
-        {/* 4. THE SCIENCE SUMMARY + LINK TO DEEP DIVE */}
-        <CollagenScienceSection />
-
-        {/* 5. PRODUCT GRID */}
-        <div id="products" className="fade-in py-8 md:py-16">
-          <ProductGrid />
-        </div>
-
-        {/* 5.5. INGREDIENT INDEX - crawlable links to every ingredient page */}
-        <IngredientLinks />
-
-        {/* 6. SOCIAL PROOF & OBJECTIONS */}
         <FAQ />
+        <Hero />
       </main>
-
-      {/* GLOBAL FOOTER & UTILITIES */}
       <Footer />
-      <FloatingCTA />
+      <WaitlistModal open={open} onOpenChange={setOpen} />
     </div>
   );
 }
