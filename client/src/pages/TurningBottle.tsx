@@ -143,7 +143,11 @@ export default function TurningBottle({
     const from = state.angle;
     const delta = index * step - from;
     const travel = delta - Math.round(delta / (step * 4)) * step * 4;
-    const duration = holder.current?.closest('[data-motion]') ? 820 : 0;
+    // A small correction should settle sooner than a full quarter turn.
+    const distance = Math.abs(travel) / step;
+    const duration = holder.current?.closest('[data-motion]') && distance > 0.001
+      ? Math.min(600, 180 + 280 * distance)
+      : 0;
     const start = performance.now();
     const tick = (now: number) => {
       const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
@@ -164,7 +168,7 @@ export default function TurningBottle({
       if (!state.draw) return;
       state.ready = true;
       group.setAttribute('data-ready', '');
-      state.angle = current.current * step - (group.closest('[data-motion]') ? 1.15 : 0);
+      state.angle = current.current * step;
       settle(current.current);
     };
     const observer = new IntersectionObserver(
@@ -176,7 +180,7 @@ export default function TurningBottle({
       },
       { threshold: 0.12 },
     );
-    observer.observe(group);
+    observer.observe(group.querySelector('.rt-plinth')!);
     return () => {
       disposed = true;
       observer.disconnect();
@@ -266,10 +270,16 @@ export default function TurningBottle({
         >
           <ArrowLeft size={19} />
         </button>
-        <span>Turn the bottle</span>
+        <span>{['Turn the bottle', '01 Ingredients', '02 Excipients', '03 Testing'][face]}</span>
         <button type="button" onClick={() => onFace((face + 1) % 4)} aria-label="Next bottle panel">
           <ArrowRight size={19} />
         </button>
+      </div>
+      <div className="rt-bottle-caption">
+        {face === 0 && 'Explore the AM label.'}
+        {face === 1 && 'See the form and amount of each ingredient.'}
+        {face === 2 && <a href="/excipients">See confirmed and pending carrier details</a>}
+        {face === 3 && 'Batch testing is planned before release.'}
       </div>
       <span className="sr-only" role="status">
         {face ? panels[face - 1].join('. ') : front}

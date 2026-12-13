@@ -14,13 +14,13 @@ import {
   Waves,
   X,
 } from 'lucide-react';
-import WaitlistModal from '@/components/WaitlistModal';
+import WaitlistModal, { useWaitlist } from '@/components/WaitlistModal';
 import FAQ from '@/components/FAQ';
 import Footer from '@/components/Footer';
 import IngredientLinks from '@/components/IngredientLinks';
 import Hero from '@/components/Hero';
 import Capsule from './Capsule';
-import Daylight, { useSunlight } from './Daylight';
+import Daylight from './Daylight';
 import { followScroll } from './followScroll';
 import { Heartline } from './Keepsakes';
 import TurningBottle from './TurningBottle';
@@ -70,7 +70,9 @@ const quality = [
   ],
 ];
 
-function Header({ join }: { join: () => void }) {
+type JoinProps = { join: () => void; joined: boolean };
+
+function Header({ join, joined }: JoinProps) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -146,19 +148,17 @@ function Header({ join }: { join: () => void }) {
             join();
           }}
         >
-          Join the waitlist <ArrowUpRight size={17} />
+          {joined ? 'On the list' : 'Join the waitlist'} <ArrowUpRight size={17} />
         </button>
       </div>
     </header>
   );
 }
 
-function Welcome({ join, choose }: { join: () => void; choose: (index: number) => void }) {
-  const scene = useRef<HTMLElement>(null);
-  useSunlight(scene);
+function Welcome({ join, joined, choose }: JoinProps & { choose: (index: number) => void }) {
   return (
     <>
-      <section ref={scene} className="rt-intro" data-plx-stage="morning">
+      <section className="rt-intro" data-plx-stage="morning">
         <div className="rt-wrap">
           <div className="rt-message" data-plx-guard="">
             <div className="rt-kicker">
@@ -196,14 +196,14 @@ function Welcome({ join, choose }: { join: () => void; choose: (index: number) =
             </p>
             <div className="rt-actions">
               <button className="rt-button" type="button" onClick={join}>
-                Join the waitlist <ArrowRight size={19} />
+                {joined ? 'On the list' : 'Join the waitlist'} <ArrowRight size={19} />
               </button>
               <a className="rt-link" href="#products">
                 Explore the system
               </a>
             </div>
             <div className="rt-note">
-              <Check size={16} /> First access and founder pricing on the first batch
+              <Check size={16} /> {joined ? 'We’ll email you at launch.' : 'First access and founder pricing on the first batch'}
             </div>
           </div>
         </div>
@@ -239,7 +239,7 @@ function Welcome({ join, choose }: { join: () => void; choose: (index: number) =
       </section>
       <div className="rt-proof">
         <div className="rt-wrap">
-          <a href="#ingredients">
+          <a href="#ingredients" onClick={openIngredientIndex}>
             <Leaf />
             26 active ingredients
           </a>
@@ -253,7 +253,7 @@ function Welcome({ join, choose }: { join: () => void; choose: (index: number) =
           </a>
           <a href="/excipients">
             <ShieldCheck />
-            Confirmed excipients listed
+            Excipients and pending details
           </a>
         </div>
       </div>
@@ -261,8 +261,19 @@ function Welcome({ join, choose }: { join: () => void; choose: (index: number) =
   );
 }
 
+function openIngredientIndex() {
+  const list = document.querySelector<HTMLDetailsElement>('#ingredients details');
+  if (list) list.open = true;
+}
+
 export default function Home() {
+  const waitlist = useWaitlist();
   const [selected, select] = useState(0);
+  const [expanded, setExpanded] = useState(true);
+  const choose = (i: number) => {
+    select(i);
+    setExpanded(true);
+  };
   const [panel, setPanel] = useState(0);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -282,6 +293,7 @@ export default function Home() {
     update();
     mq.addEventListener('change', update);
     const focus = () => {
+      if (location.hash === '#ingredients') openIngredientIndex();
       if (location.hash === '#hero-waitlist-email')
         document.getElementById('hero-waitlist-email')?.focus();
     };
@@ -296,9 +308,9 @@ export default function Home() {
   const join = () => setOpen(true);
   return (
     <div ref={root} id="start" className="ritual">
-      <Header join={join} />
+      <Header join={join} joined={waitlist.sent} />
       <main id="main-content">
-        <Welcome join={join} choose={select} />
+        <Welcome join={join} choose={choose} joined={waitlist.sent} />
         <section id="products" className="rt-formula" data-part={selected} data-plx-stage="capsule">
           <div className="rt-wrap rt-pair">
             <div className="rt-system">
@@ -310,22 +322,20 @@ export default function Home() {
                 Three parts. <br />
                 <em>One routine.</em>
               </h2>
-              <p>
-                One 30-day supply, sold together. Choose a part to see where it fits in your day.
-              </p>
+              <p className="rt-routine">One 30-day set. Powder in the morning and evening.</p>
               <div className="rt-parts">
                 {parts.map(({ name, icon: Icon, text, size }, i) => (
                   <div key={name}>
                     <button
                       type="button"
                       aria-controls={'part-' + i}
-                      aria-expanded={selected === i}
-                      onClick={() => select(selected === i ? -1 : i)}
+                      aria-expanded={expanded && selected === i}
+                      onClick={() => selected === i ? setExpanded(!expanded) : choose(i)}
                     >
                       <Icon size={24} /> {name} <span>{size}</span>
                       <Plus size={20} />
                     </button>
-                    <p id={'part-' + i} hidden={selected !== i}>
+                    <p id={'part-' + i} hidden={!expanded || selected !== i}>
                       {text}
                     </p>
                   </div>
@@ -335,7 +345,7 @@ export default function Home() {
                 Explore the ingredients <ArrowUpRight size={17} />
               </a>
             </div>
-            <Capsule selected={selected} options={parts} choose={select} />
+            <Capsule selected={selected} options={parts} choose={choose} />
           </div>
         </section>
         <section id="story" className="rt-story">
@@ -382,7 +392,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section className="rt-herd" data-plx-drift="">
+        <section className="rt-herd">
           <img
             loading="lazy"
             width="1774"
@@ -390,11 +400,6 @@ export default function Home() {
             src="/ritual/herd.webp"
             alt="Two zebras standing close together in the morning light"
           />
-          <div className="rt-pollen" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </div>
           <div className="rt-wrap">
             <div>
               <h2>
@@ -456,10 +461,10 @@ export default function Home() {
           </details>
         </div>
         <FAQ />
-        <Hero />
+        <Hero waitlist={waitlist} modalOpen={open} />
       </main>
       <Footer />
-      <WaitlistModal open={open} onOpenChange={setOpen} />
+      <WaitlistModal waitlist={waitlist} open={open} onOpenChange={setOpen} />
     </div>
   );
 }

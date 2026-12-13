@@ -1,25 +1,3 @@
-/* client/src/components/WaitlistModal.tsx
- *
- * Modal popup for waitlist email capture. Triggered by the FloatingCTA
- * (and any other surface that wants a popup rather than an inline form).
- *
- * Behavior:
- *   - On open: email input is auto-focused.
- *   - On submit: POSTs to /api/waitlist (same endpoint as the hero form).
- *   - On success: shows confirmation state; modal can be closed normally.
- *   - On error: inline role="alert" message (NOT a toast) + keeps the form
- *     open so the user can retry; focus returns to the email field.
- *
- * Uses shadcn/ui Dialog primitives (Radix-based) for accessibility:
- *   focus trap, ESC to close, ARIA labels, etc.
- *
- * Escape note: a Radix Toast registers its own DismissableLayer, which
- * becomes the top layer above this Dialog. Radix only lets the TOP layer
- * handle Escape, so while a toast is showing, Escape closed the toast and
- * the modal ignored it. Errors are therefore shown inline, and a fallback
- * document listener closes the modal on any Escape that Radix did not
- * already handle (e.g. while the success toast is up).
- */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Dialog,
@@ -28,7 +6,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { trackLead } from "@/lib/metaPixel";
 import { trackGa } from "@/lib/analytics";
@@ -48,110 +25,103 @@ async function readErrorMessage(response: Response): Promise<string> {
   return FALLBACK_ERROR;
 }
 
-interface WaitlistModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
-
-export default function WaitlistModal({ open, onOpenChange }: WaitlistModalProps) {
+// Both home page forms share this state, including an in-flight request.
+export function useWaitlist() {
   const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [emailError, setEmailError] = useState("");
-  const [submitError, setSubmitError] = useState("");
-  const emailRef = useRef<HTMLInputElement>(null);
-  const { toast } = useToast();
+  const [pending, setPending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  const busy = useRef(false);
 
-  const handleSubmit = async (e: FormEvent) => {
+  function update(value: string) {
+    setError("");
+    setEmail(value);
+  }
+
+  async function submit(e: FormEvent<HTMLFormElement>, modal: boolean) {
     e.preventDefault();
+    if (busy.current || sent) return;
     const trimmed = email.trim();
-    setSubmitError("");
     if (!EMAIL_RE.test(trimmed)) {
-      setEmailError("Please enter a valid email address, like name@example.com.");
-      emailRef.current?.focus();
+      setError("Please enter a valid email address, like name@example.com.");
+      e.currentTarget.querySelector<HTMLInputElement>('input[type=email]')?.focus();
       return;
     }
-    setEmailError("");
-
-    setIsSubmitting(true);
+    const website = new FormData(e.currentTarget).get("website") || "";
+    busy.current = true;
+    setPending(true);
+    setError("");
     try {
-      const hp = (document.getElementById("modal-website-hp") as HTMLInputElement | null)?.value || "";
       const response = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed, website: hp }),
+        body: JSON.stringify({ email: trimmed, website }),
       });
       if (!response.ok) {
-        setSubmitError(await readErrorMessage(response));
+        setError(await readErrorMessage(response));
         return;
       }
-      setIsSubmitted(true);
-      trackLead({ content_name: 'Waitlist modal' });
-      trackGa("generate_lead", { form: "waitlist_modal" });
-      toast({
-        title: "You're on the list!",
-        description: "We'll notify you the moment ZebraThrive is available.",
-      });
+      setSent(true);
+      setEmail("");
     } catch {
-      setSubmitError(FALLBACK_ERROR);
+      setError(FALLBACK_ERROR);
+      return;
     } finally {
-      setIsSubmitting(false);
+      busy.current = false;
+      setPending(false);
     }
-  };
+    trackLead({ content_name: modal ? "Waitlist modal" : "Hero waitlist" });
+    trackGa("generate_lead", { form: modal ? "waitlist_modal" : "hero" });
+  }
 
-  // The submit button is disabled while submitting, which drops focus to
-  // <body>. After a failed submit, put focus back inside the dialog.
-  useEffect(() => {
-    if (submitError) emailRef.current?.focus();
-  }, [submitError]);
+  return { email, update, sent, pending, error, submit };
+}
 
-  // When the modal closes, reset state after the close animation so it doesn't
-  // flash old content on next open.
-  const handleOpenChange = (next: boolean) => {
-    if (!next) {
-      setTimeout(() => {
-        setEmail("");
-        setIsSubmitted(false);
-        setEmailError("");
-        setSubmitError("");
-      }, 200);
-    }
-    onOpenChange(next);
-  };
+interface WaitlistModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  waitlist?: ReturnType<typeof useWaitlist>;
+}
 
-  // Fallback Escape handler. Radix handles Escape in a capture-phase document
-  // listener and calls preventDefault() when it dismisses the dialog; if some
-  // other layer (a toast) was on top, Radix skips the dialog and the event
-  // arrives here un-prevented, so close the modal ourselves.
-  const handleOpenChangeRef = useRef(handleOpenChange);
-  handleOpenChangeRef.current = handleOpenChange;
+export default function WaitlistModal({ open, onOpenChange, waitlist }: WaitlistModalProps) {
+  const local = useWaitlist();
+  const { email, update, pending: isSubmitting, sent: isSubmitted, error: emailError, submit } = waitlist ?? local;
+  const emailRef = useRef<HTMLInputElement>(null);
+  const confirmation = useRef<HTMLHeadingElement>(null);
+  const trigger = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      event.preventDefault();
-      handleOpenChangeRef.current(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+    if (emailError) emailRef.current?.focus();
+    if (isSubmitted) confirmation.current?.focus();
+  }, [open, emailError, isSubmitted]);
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="bg-[#EBE8E1] border border-[#3D3733]/15 w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] sm:w-full sm:max-w-md rounded-2xl">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        onOpenAutoFocus={(event) => {
+          trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          event.preventDefault();
+          (isSubmitted ? confirmation.current : emailRef.current)?.focus();
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!trigger.current?.isConnected) return;
+          event.preventDefault();
+          trigger.current.focus({ preventScroll: true });
+        }}
+        className="bg-[#EBE8E1] border border-[#3D3733]/15 w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] sm:w-full sm:max-w-md rounded-2xl">
         {!isSubmitted ? (
           <>
             <DialogHeader>
               <DialogTitle className="text-2xl font-serif text-[#0F2A22]">
-                Join the Waitlist
+                Join the waitlist
               </DialogTitle>
               <DialogDescription className="text-[#3D3733]/80 leading-relaxed">
-                Be the first to know when ZebraThrive opens for reservations.
-                Research-driven AM/PM formulas made for the EDS, POTS and MCAS community, no spam and no filler emails.
+                Get first access to the full 30-day set and founder pricing on the first batch. No payment required.
               </DialogDescription>
             </DialogHeader>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-4 mt-2">
+            <form onSubmit={(e) => submit(e, true)} noValidate className="space-y-4 mt-2">
               <div className="absolute left-[-9999px] top-[-9999px]" aria-hidden="true">
                 <label htmlFor="modal-website-hp">Website (leave blank)</label>
                 <input id="modal-website-hp" type="text" name="website" tabIndex={-1} autoComplete="off" />
@@ -165,14 +135,11 @@ export default function WaitlistModal({ open, onOpenChange }: WaitlistModalProps
                   id="waitlist-modal-email"
                   type="email"
                   required
-                  autoFocus
                   autoComplete="email"
                   placeholder="your.email@example.com"
                   value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (emailError) setEmailError("");
-                  }}
+                  readOnly={isSubmitting}
+                  onChange={(e) => update(e.target.value)}
                   aria-label="Email address for waitlist signup"
                   aria-invalid={emailError ? "true" : undefined}
                   aria-describedby={emailError ? "waitlist-modal-email-error" : undefined}
@@ -184,11 +151,6 @@ export default function WaitlistModal({ open, onOpenChange }: WaitlistModalProps
                   </p>
                 )}
               </div>
-              {submitError && (
-                <p role="alert" className="text-sm font-medium text-[#9B2C2C] text-center">
-                  {submitError}
-                </p>
-              )}
               <button
                 type="submit"
                 disabled={isSubmitting}
@@ -196,11 +158,11 @@ export default function WaitlistModal({ open, onOpenChange }: WaitlistModalProps
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                     Joining…
                   </>
                 ) : (
-                  "Join Waitlist"
+                  "Join the waitlist"
                 )}
               </button>
               <p className="text-xs text-center text-[#3D3733]/60">
@@ -213,11 +175,11 @@ export default function WaitlistModal({ open, onOpenChange }: WaitlistModalProps
             <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-[#B36B4D]/10 flex items-center justify-center">
               <CheckCircle2 className="w-8 h-8 text-[#B36B4D]" aria-hidden="true" />
             </div>
-            <DialogTitle className="text-2xl font-serif text-[#0F2A22] mb-3">
+            <DialogTitle ref={confirmation} tabIndex={-1} className="text-2xl font-serif text-[#0F2A22] mb-3">
               You're on the list
             </DialogTitle>
             <DialogDescription className="text-[#3D3733]/80 leading-relaxed">
-              We'll email you the moment ZebraThrive is available. In the meantime, you can explore the ingredients, the science, and our promise from the nav above.
+              We’ll email you at launch with first access and founder pricing.
             </DialogDescription>
           </div>
         )}

@@ -309,12 +309,6 @@
     transform: translate(2px, -2px);
   }
 }
-@keyframes rt-pulse {
-  from {
-    opacity: 0.3;
-    transform: scale(0.78);
-  }
-}
 @media (min-width: 1681px) {
   .rt-still {
     right: calc(50% - 878px);
@@ -755,7 +749,7 @@
     transition: opacity 0.35s;
   }
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .ritual[data-motion] .rt-formula {
+    .ritual[data-motion] .rt-capsule {
       view-timeline: --formula block;
     }
     .ritual[data-motion]
@@ -764,7 +758,7 @@
       animation: rt-open linear both;
       animation-duration: 1ms;
       animation-timeline: --formula;
-      animation-range: entry 32% entry 90%;
+      animation-range: entry 12% entry 87%;
     }
     .rt-shell {
       --offset: 9%;
@@ -784,15 +778,6 @@
     }
     .ritual[data-motion] .rt-dust canvas + canvas {
       animation-direction: reverse;
-    }
-    .ritual[data-motion] .rt-herd {
-      view-timeline: --herd block;
-    }
-    .ritual[data-motion] .rt-herd img {
-      animation: rt-pan linear both;
-      animation-duration: 1ms;
-      animation-timeline: --herd;
-      animation-range: cover 0% cover 100%;
     }
   }
 }
@@ -825,34 +810,6 @@
     rotate: 12deg;
   }
 }
-@keyframes rt-pan {
-  from {
-    transform: translateY(-5%);
-  }
-  to {
-    transform: translateY(5%);
-  }
-}
-@media (min-width: 1181px) and (prefers-reduced-motion: no-preference),
-  (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .ritual[data-motion] .rt-intro {
-      view-timeline: --first block;
-    }
-    .ritual[data-motion] .rt-still {
-      animation: rt-light linear both;
-      animation-duration: 1ms;
-      animation-timeline: --first;
-      animation-range: exit 0% exit 100%;
-    }
-  }
-}
-@keyframes rt-light {
-  to {
-    transform: translateY(3%) scale(1.04);
-  }
-}
-
 /* The family behind the formula */
 .rt-story .rt-pair {
   gap: 7%;
@@ -912,9 +869,9 @@
 }
 .rt-herd img {
   position: absolute;
-  inset: -6% 0;
+  inset: 0;
   width: 100%;
-  height: 112%;
+  height: 100%;
   object-fit: cover;
   object-position: 65% 47%;
   z-index: -2;
@@ -1145,10 +1102,6 @@
   .rt-index ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .rt-capsule {
-    width: min(82%, 350px);
-    margin: 0 auto;
-  }
   .rt-formula {
     background: radial-gradient(ellipse 60% 35% at 50% 22%, #425a41, #16392c 74%, #0d291f);
   }
@@ -1158,9 +1111,6 @@
   .rt-system {
     display: contents;
   }
-  .rt-capsule {
-    grid-row: 3;
-  }
   .rt-formula .rt-pair {
     gap: 0;
   }
@@ -1168,9 +1118,6 @@
     display: none;
   }
 
-  .rt-formula .rt-capsule {
-    margin-block: 26px 10px;
-  }
   .rt-formula .rt-kicker,
   .rt-formula h2 {
     justify-content: center;
@@ -1307,19 +1254,6 @@
     display: none;
   }
 }
-.rt-capsule[data-part='-1'] .rt-orbit {
-  transform: rotate(24deg) scale(0.9);
-}
-.rt-capsule[data-part='-1'] .rt-dust {
-  visibility: hidden;
-}
-.rt-capsule[data-part='-1'] .rt-shell {
-  transform: translateY(9%);
-}
-.rt-capsule[data-part='-1'] .rt-fill {
-  transform: translateY(-9%);
-}
-
 /* Keep the shared skip link clear of the fixed header at any scroll position. */
 body:has(.ritual) > a[href='#main-content'] {
   position: fixed;

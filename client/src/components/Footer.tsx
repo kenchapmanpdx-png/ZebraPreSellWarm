@@ -6,7 +6,10 @@ import { datesFor } from "@/data/pageDates";
 import { CLUSTER_HUBS } from "@/data/clusterHubs";
 
 export default function Footer() {
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const scrollToTop = () => window.scrollTo({
+    top: 0,
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
   // Per-page date (client/src/data/pageDates.ts). Ingredient pages show
   // theirs in the header and byline, so the footer skips them.
   const [location] = useLocation();
