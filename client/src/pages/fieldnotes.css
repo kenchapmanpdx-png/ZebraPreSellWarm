@@ -1,0 +1,344 @@
+/* Light moves over the photograph. The product hotspots and photograph
+   travel on the same plane, even under the compact mobile crop. */
+.rt-canopy,
+.rt-motes {
+  display: none;
+}
+.ritual[data-motion] .rt-canopy {
+  display: block;
+  position: absolute;
+  inset: 1% -2% auto auto;
+  color: #793e0b;
+  width: 66%;
+  height: auto;
+  pointer-events: none;
+  opacity: 0.13;
+  mix-blend-mode: multiply;
+  filter: blur(clamp(6px, 0.9vw, 16px));
+  transform: translate(var(--light-x, 0px), var(--light-y, 0px));
+  transition: transform 0.65s ease-out;
+  mask-image: linear-gradient(black, transparent 77%);
+}
+.ritual[data-motion] .rt-hint:before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid #fff7df;
+  border-radius: inherit;
+  transform-origin: center;
+  pointer-events: none;
+  opacity: 0;
+  animation: rt-invite 1.3s 0.92s 2 ease-out;
+}
+.ritual[data-motion] .rt-spot-1 .rt-hint:before {
+  animation-delay: 1.18s;
+}
+.ritual[data-motion] .rt-spot-2 .rt-hint:before {
+  animation-delay: 1.44s;
+}
+.ritual[data-motion] .rt-spot:is(:hover, :focus-visible) .rt-hint:before {
+  animation: none;
+}
+@keyframes rt-invite {
+  from {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.rt-proof a {
+  position: relative;
+}
+.ritual[data-motion] .rt-proof svg {
+  transition: transform 0.52s var(--ease);
+}
+.rt-proof a:is(:hover, :focus-visible) svg {
+  transform: translateY(-3px) rotate(-9deg);
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  .ritual[data-motion] .rt-intro {
+    view-timeline: --morning;
+  }
+  .ritual[data-motion] .rt-still {
+    animation: rt-depth 1ms linear both;
+    animation-timeline: --morning;
+    animation-range: exit 0% exit 100%;
+  }
+  @keyframes rt-depth {
+    to {
+      translate: 0 6%;
+    }
+  }
+  .ritual[data-motion] .rt-herd {
+    view-timeline: --grass;
+  }
+  .ritual[data-motion] .rt-herd img {
+    animation: rt-savanna 1ms linear both;
+    animation-timeline: --grass;
+  }
+  @keyframes rt-savanna {
+    from {
+      transform: scale(1.09) translateY(-4%);
+    }
+    to {
+      transform: scale(1.09) translateY(4%);
+    }
+  }
+  .ritual[data-motion] .rt-motes {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    animation: rt-pollen 1ms linear both;
+    animation-timeline: --grass;
+  }
+  .rt-motes i {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 100%;
+    background: #ffd58dc9;
+    box-shadow: 0 0 7px 2px #ffc058a6;
+  }
+  .rt-motes :nth-child(3n) {
+    width: 6px;
+    height: 6px;
+    filter: blur(2px);
+  }
+  .rt-motes :nth-child(even) {
+    opacity: 0.6;
+  }
+  @keyframes rt-pollen {
+    0% {
+      transform: translate(-7%, 26%) rotate(-6deg);
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translate(4%, -32%) rotate(5deg);
+      opacity: 0.48;
+    }
+  }
+  .ritual[data-motion] .rt-herd h2 {
+    animation: rt-spotlight 1ms linear both;
+    animation-timeline: --grass;
+    animation-range: entry 12% entry 86%;
+  }
+  @keyframes rt-spotlight {
+    from {
+      opacity: 0.6;
+      transform: translateY(24px);
+    }
+  }
+}
+.rt-index {
+  padding-block: clamp(22px, 3vw, 54px);
+}
+.rt-index details {
+  border: 0;
+}
+.rt-index details:last-child {
+  border-bottom: none;
+}
+.rt-index summary {
+  font: 520 clamp(23px, 2.4vw, 40px)/1.3 var(--serif);
+  letter-spacing: -0.035em;
+  gap: 8px;
+}
+.rt-index summary em {
+  color: var(--copper);
+}
+.rt-index summary:after {
+  content: '';
+  flex: 1;
+  background: var(--rule);
+  height: 1px;
+  margin: 0 clamp(5px, 2vw, 30px);
+}
+.rt-index summary svg {
+  padding: 10px;
+  border: 1px solid #ac6a4278;
+  order: 1;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.rt-index li {
+  counter-increment: ingredient;
+}
+.rt-index li a {
+  gap: 10px;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  font-weight: 520;
+  min-height: 52px;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.rt-index li a:before {
+  content: counter(ingredient, decimal-leading-zero);
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--copper);
+  font: italic 16px var(--serif);
+}
+.ritual[data-motion] .rt-index details[open] section {
+  animation: rt-unfold 0.6s var(--ease);
+}
+.ritual .rt-index li a:is(:hover, :focus-visible) {
+  color: var(--copper);
+  background: none;
+  text-decoration: underline;
+}
+.rt-faq summary {
+  display: grid;
+  grid-template-columns: 1.5em 1fr 24px;
+  gap: 16px;
+  padding-block: clamp(17px, 1.65vw, 28px);
+}
+.rt-faq summary span {
+  color: var(--copper);
+  font: italic 500 1.1em var(--serif);
+}
+.rt-faq details[open] > summary {
+  color: var(--copper);
+}
+.rt-faq .rt-answers p {
+  padding-left: clamp(40px, 3.1vw, 52px);
+}
+.rt-faq .rt-answers p::selection {
+  background: #e8c4a7;
+}
+.rt-vine {
+  color: #a15329;
+  margin: clamp(30px, 4vw, 72px) 0 0 -7%;
+  width: min(88%, 450px);
+  max-height: 32svh;
+  opacity: 0.9;
+}
+.rt-vine path {
+  stroke-width: 1;
+}
+
+.rt-vine .rt-leaves,
+.rt-vine .rt-grapes {
+  transform-origin: 50% 50%;
+}
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  .ritual[data-motion] .rt-faq .rt-pair {
+    view-timeline: --vine;
+  }
+  .ritual[data-motion] .rt-vine-stem path {
+    stroke-dasharray: 1;
+    animation: rt-draw 1ms linear both;
+    animation-timeline: --vine;
+    animation-range: entry 0% entry 63%;
+  }
+  .ritual[data-motion] .rt-vine :is(.rt-leaves, .rt-grapes) {
+    animation: rt-leaf 1ms linear both;
+    animation-timeline: --vine;
+    animation-range: entry 32% entry 83%;
+  }
+  .ritual[data-motion] .rt-vine .rt-grapes {
+    animation-range: entry 54% entry 93%;
+  }
+  @keyframes rt-leaf {
+    from {
+      opacity: 0;
+      scale: 0.9;
+      translate: 0 9%;
+    }
+  }
+}
+.ritual footer .rt-logo svg {
+  color: #e6a87d;
+}
+.ritual footer .rt-logo {
+  font-size: 28px;
+}
+.ritual footer button {
+  min-height: 44px;
+}
+@media (max-width: 860px) {
+  .rt-vine {
+    position: absolute;
+    width: 28%;
+    top: 0;
+    right: 0;
+    margin: 0;
+  }
+  .rt-faq .rt-pair > div:first-child {
+    position: relative;
+  }
+  .rt-faq .rt-pair > div:first-child p {
+    max-width: 75%;
+  }
+  .rt-faq h2 {
+    max-width: 68%;
+  }
+  .rt-faq summary {
+    gap: 10px;
+    font-size: 16px;
+  }
+  .rt-faq .rt-answers p {
+    padding-left: 0;
+  }
+
+  .rt-index section {
+    padding-inline: 0;
+  }
+  .rt-index li a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 620px) {
+  .rt-vine {
+    width: 34%;
+    top: 18px;
+  }
+  .rt-index ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rt-index summary {
+    font-size: clamp(19px, 5.75vw, 26px);
+  }
+  .rt-index summary svg {
+    width: 44px;
+    height: 44px;
+  }
+  .rt-index summary:after {
+    margin: 0;
+  }
+  .rt-faq h2 {
+    font-size: 10vw;
+  }
+}
+@media (min-width: 600px) and (max-width: 860px) and (max-height: 540px) {
+  .rt-formula .rt-instrument {
+    margin: 0;
+  }
+  .rt-formula:before {
+    background: radial-gradient(ellipse 46% 95% at 77% center, #936433, #474129 50%, #0d291f);
+  }
+  .rt-formula:after {
+    background: radial-gradient(ellipse 46% 95% at 77% center, #415773, #173142 50%, #0b2328);
+  }
+}
+/* Avoid reflow when a two-line serving caption replaces a single line. */
+@media (max-width: 375px) {
+  .rt-formula .rt-dial-label {
+    min-height: 3em;
+  }
+}
+@media (max-width: 620px) {
+  .rt-index li a {
+    font-size: 15px;
+  }
+}

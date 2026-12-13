@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent as ReactPointer } from 'react';
+import { memo, useEffect, useRef, type PointerEvent as ReactPointer } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 // Four views of a single label. Draw once at print resolution, then sample
@@ -6,13 +6,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 const panels = [
   ['Vitamin B12', 'Methylcobalamin', 'Daily amount', '1,000 mcg'],
   ['Capsule shell', 'Plant-based HPMC', 'Flow agents', 'Rice hull concentrate', 'and L-leucine'],
-  [
-    'Quality checks',
-    'Before production',
-    'Each lot',
-    'Check the certificate',
-    'against specifications',
-  ],
+  ['Quality checks', 'Before production', 'Each lot', 'Certificate of', 'Analysis'],
 ];
 const front = 'ZebraThrive AM capsules';
 const step = Math.PI / 2;
@@ -58,7 +52,7 @@ function label() {
   pen.translate(-41, 40);
   pen.scale(0.93, 1.16);
   pen.fillStyle = foil;
-  document.querySelectorAll('.rt-logo svg path').forEach((p) => {
+  document.querySelectorAll('.rt-nav .rt-logo svg path').forEach((p) => {
     pen.fill(new Path2D(p.getAttribute('d') || ''), 'evenodd');
   });
   pen.restore();
@@ -100,10 +94,20 @@ function label() {
   return sheet;
 }
 
-function projector(canvas: HTMLCanvasElement) {
+// A second optical view samples the very same print as it unrolls.
+// [vertical focus in print pixels, width of the magnified detail]
+const targets = [
+  [93, 118, 0, 156],
+  [623, 306, 428, height],
+  [296, 389, 170, 414],
+  [595, 277, 428, height],
+];
+
+function projector(canvas: HTMLCanvasElement, lens: HTMLCanvasElement) {
   const wrap = label();
   const ctx = canvas.getContext('2d');
   if (!ctx || !wrap) return;
+  const optic = lens.getContext('2d');
   const distance = 2.56;
   const tangent = Math.sqrt(distance ** 2 - 1);
   const columns = Array.from({ length: diameter }, (_, x) => {
@@ -117,17 +121,44 @@ function projector(canvas: HTMLCanvasElement) {
       const u = (((columns[x] + shift) % wrap.width) + wrap.width) % wrap.width;
       ctx.drawImage(wrap, Math.min(wrap.width - 1, u), 0, 1, height, x, 0, 1, height);
     }
+    if (!optic) return;
+    const position = (((angle / step) % 4) + 4) % 4;
+    const first = Math.floor(position);
+    const blend = (1 - Math.cos((position - first) * Math.PI)) / 2;
+    const [y, w, low, high] = targets[first].map(
+      (v, i) => v + (targets[(first + 1) % 4][i] - v) * blend,
+    );
+    // Match the printing aspect ratio and extend the paper at the crop edge.
+    const h = w / 0.79;
+    const x = (position + 0.5) * side - w / 2;
+    optic.fillStyle = y < 420 ? '#fff1da' : '#0a291f';
+    optic.fillRect(0, 0, lens.width, lens.height);
+    // The rim falls off into the matching paper tint instead of cutting
+    // through text at the top or bottom of the next print block.
+    const a = Math.max(low, y - h / 2);
+    const b = Math.min(high, y + h / 2);
+    const copy = (start: number) =>
+      optic.drawImage(
+        wrap,
+        start,
+        a,
+        w,
+        b - a,
+        0,
+        ((a - y + h / 2) * lens.height) / h,
+        lens.width,
+        ((b - a) * lens.height) / h,
+      );
+    copy(x);
+    if (x + w > wrap.width) copy(x - wrap.width);
+    const glass = lens.parentElement!;
+    glass.style.top = 32.44 + (y / height) * 55.56 + '%';
   };
 }
 
-export default function TurningBottle({
-  face,
-  onFace,
-}: {
-  face: number;
-  onFace: (face: number) => void;
-}) {
+function TurningBottle({ face, onFace }: { face: number; onFace: (face: number) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const optic = useRef<HTMLCanvasElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const motion = useRef({
     angle: 0,
@@ -145,13 +176,17 @@ export default function TurningBottle({
     const travel = delta - Math.round(delta / (step * 4)) * step * 4;
     // A small correction should settle sooner than a full quarter turn.
     const distance = Math.abs(travel) / step;
-    const duration = holder.current?.closest('[data-motion]') && distance > 0.001
-      ? Math.min(600, 180 + 280 * distance)
-      : 0;
+    const duration =
+      holder.current?.closest('[data-motion]') && distance > 0.001
+        ? Math.min(925, 200 + 555 * distance)
+        : 0;
     const start = performance.now();
     const tick = (now: number) => {
       const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
-      state.angle = t === 1 ? index * step : from + travel * (1 - (1 - t) ** 4);
+      state.angle =
+        t === 1
+          ? index * step
+          : from + (travel * (1 - (1 + 6 * t) * Math.exp(-6 * t))) / (1 - 7 * Math.exp(-6));
       state.draw?.(state.angle);
       if (t < 1) state.frame = requestAnimationFrame(tick);
     };
@@ -163,8 +198,8 @@ export default function TurningBottle({
     let disposed = false;
     const initialize = async () => {
       await document.fonts.ready;
-      if (disposed || !canvas.current) return;
-      state.draw = projector(canvas.current);
+      if (disposed || !canvas.current || !optic.current) return;
+      state.draw = projector(canvas.current, optic.current);
       if (!state.draw) return;
       state.ready = true;
       group.setAttribute('data-ready', '');
@@ -232,6 +267,32 @@ export default function TurningBottle({
   return (
     <div className="rt-viewer" ref={holder} role="group" aria-label="Explore the AM bottle">
       <div className="rt-plinth">
+        <svg
+          className="rt-graticule"
+          viewBox="0 0 600 600"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+        >
+          <circle cx="300" cy="300" r="280" strokeWidth=".8" />
+          <circle
+            cx="300"
+            cy="300"
+            r="274"
+            pathLength="180"
+            strokeWidth="5"
+            strokeDasharray=".07 .93"
+          />
+          <circle cx="300" cy="300" r="238" strokeWidth=".6" strokeDasharray="2 6" />
+          <path d="M12 300H34M300 12V34M566 300H588M300 566V588" />
+          <g className="rt-bearing">
+            <path d="M300 20a280 280 0 0 1 280 280" strokeWidth="2.5" />
+            <path d="M291 20q9 0 9 -11q0 11 9 11q-9 0 -9 11q0 -11 -9 -11" fill="currentColor" />
+          </g>
+        </svg>
+        <div className="rt-dais" aria-hidden="true">
+          <span />
+        </div>
         <div
           className="rt-bottle"
           onPointerDown={start}
@@ -260,6 +321,9 @@ export default function TurningBottle({
             </span>
             <canvas ref={canvas} width={diameter} height={height} />
           </div>
+          <div className="rt-glass" aria-hidden="true">
+            <canvas ref={optic} width={496} height={496} />
+          </div>
         </div>
       </div>
       <div className="rt-spin">
@@ -275,15 +339,11 @@ export default function TurningBottle({
           <ArrowRight size={19} />
         </button>
       </div>
-      <div className="rt-bottle-caption">
-        {face === 0 && 'Explore the AM label.'}
-        {face === 1 && 'See the form and amount of each ingredient.'}
-        {face === 2 && <a href="/excipients">See confirmed and pending carrier details</a>}
-        {face === 3 && 'Batch testing is planned before release.'}
-      </div>
       <span className="sr-only" role="status">
         {face ? panels[face - 1].join('. ') : front}
       </span>
     </div>
   );
 }
+
+export default memo(TurningBottle);

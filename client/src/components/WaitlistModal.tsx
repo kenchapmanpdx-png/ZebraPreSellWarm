@@ -78,12 +78,13 @@ export function useWaitlist() {
 }
 
 interface WaitlistModalProps {
+  scenery?: React.ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   waitlist?: ReturnType<typeof useWaitlist>;
 }
 
-export default function WaitlistModal({ open, onOpenChange, waitlist }: WaitlistModalProps) {
+export default function WaitlistModal({ open, onOpenChange, waitlist, scenery }: WaitlistModalProps) {
   const local = useWaitlist();
   const { email, update, pending: isSubmitting, sent: isSubmitted, error: emailError, submit } = waitlist ?? local;
   const emailRef = useRef<HTMLInputElement>(null);
@@ -183,6 +184,7 @@ export default function WaitlistModal({ open, onOpenChange, waitlist }: Waitlist
             </DialogDescription>
           </div>
         )}
+        {scenery}
       </DialogContent>
     </Dialog>
   );

@@ -60,7 +60,6 @@
 .rt-proof .rt-wrap,
 .rt-proof a,
 .rt-spot,
-.rt-parts button,
 .rt-success {
   display: flex;
   align-items: center;
@@ -622,61 +621,14 @@
   overflow: clip;
   color: var(--milk);
 }
-.rt-formula .rt-pair {
-  padding-block: clamp(72px, 6.2vw, 114px);
-}
 .ritual .rt-formula :is(em, .rt-kicker, .rt-link) {
   color: #f2bb91;
 }
 .rt-formula .rt-link:hover {
   color: white;
 }
-.rt-system > p {
-  color: #e1e9dd;
-  max-width: 28em;
-}
-.rt-parts {
-  margin: 32px 0 19px;
-}
-.rt-parts > div {
-  border-top: 1px solid #fff4;
-}
-.rt-parts > div:last-child {
-  border-bottom: 1px solid #fff4;
-}
-.rt-parts button {
-  width: 100%;
-  gap: 15px;
-  min-height: 74px;
-  text-align: left;
-  font: 500 clamp(22px, 1.75vw, 32px) var(--serif);
-  letter-spacing: -0.022em;
-}
-.rt-parts button[aria-expanded='true'] {
-  color: #f4c19f;
-}
-.rt-parts button span {
-  font:
-    500 13px 'Montserrat Variable',
-    sans-serif;
-  margin-left: auto;
-  letter-spacing: -0.01em;
-}
-.rt-parts button svg:last-child {
-  margin-left: 14px;
-}
-.rt-parts button:hover svg {
-  color: #f2bb91;
-}
-.rt-parts button[aria-expanded='true'] svg:last-child,
 .ritual details[open] > summary svg {
   transform: rotate(45deg);
-}
-.rt-parts p {
-  font-size: 16px;
-  color: #e3e9df;
-  margin: 0 0 24px 39px;
-  line-height: 1.65;
 }
 .rt-capsule {
   position: relative;
@@ -742,7 +694,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .ritual[data-motion]
-    :is(.rt-orbit, .rt-orbit canvas, .rt-answers summary svg, .rt-parts button svg:last-child) {
+    :is(.rt-orbit, .rt-orbit canvas, .rt-answers summary svg) {
     transition: transform 0.65s var(--ease);
   }
   .ritual[data-motion] .rt-capsule img {
@@ -903,14 +855,10 @@
 .ritual .rt-herd h2 em {
   color: #ffdbb5;
 }
-.rt-standards .rt-pair,
 .rt-faq .rt-pair {
   grid-template-columns: 0.84fr 1.16fr;
   align-items: start;
   padding-block: var(--pad);
-}
-.rt-standards .rt-pair {
-  padding-bottom: 50px;
 }
 .rt-index {
   padding-bottom: var(--pad);
@@ -1057,17 +1005,6 @@
   .rt-pair {
     gap: 6%;
   }
-  .rt-parts button {
-    min-height: 65px;
-    gap: 10px;
-  }
-  .rt-parts p {
-    margin-left: 0;
-    font-size: 15px;
-  }
-  .rt-parts button svg:last-child {
-    margin-left: 2px;
-  }
   .rt-herd .rt-wrap > div {
     max-width: 44%;
   }
@@ -1083,7 +1020,6 @@
     --pad: 64px;
   }
   .rt-pair,
-  .rt-standards .rt-pair,
   .rt-faq .rt-pair {
     grid-template-columns: minmax(0, 1fr);
     max-width: 590px;
@@ -1105,31 +1041,6 @@
   .rt-formula {
     background: radial-gradient(ellipse 60% 35% at 50% 22%, #425a41, #16392c 74%, #0d291f);
   }
-  .rt-formula .rt-pair {
-    padding-block: 55px 64px;
-  }
-  .rt-system {
-    display: contents;
-  }
-  .rt-formula .rt-pair {
-    gap: 0;
-  }
-  .rt-formula h2 br {
-    display: none;
-  }
-
-  .rt-formula .rt-kicker,
-  .rt-formula h2 {
-    justify-content: center;
-    text-align: center;
-  }
-  .rt-formula h2 + p {
-    text-align: center;
-    margin-inline: auto;
-  }
-  .rt-parts button {
-    min-height: 64px;
-  }
   .rt-herd .rt-wrap > div {
     max-width: 48%;
   }
@@ -1150,12 +1061,6 @@
 @media (max-width: 620px) {
   .ritual h2 {
     font-size: clamp(37px, 10vw, 52px);
-  }
-  .rt-parts button {
-    font-size: 21px;
-  }
-  .rt-parts button span {
-    font-size: 12px;
   }
   .rt-herd img {
     height: 67%;
@@ -1214,12 +1119,6 @@
   }
 }
 @media (max-width: 375px) {
-  .rt-parts button span {
-    display: none;
-  }
-  .rt-parts button svg:last-child {
-    margin-left: auto;
-  }
   .rt-index ul {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1246,12 +1145,6 @@
   }
   .rt-actions {
     justify-content: start;
-  }
-  .rt-parts p[hidden] {
-    display: block;
-  }
-  .rt-parts button svg:last-child {
-    display: none;
   }
 }
 /* Keep the shared skip link clear of the fixed header at any scroll position. */

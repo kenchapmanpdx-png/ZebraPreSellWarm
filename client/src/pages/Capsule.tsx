@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 
 // Render the granular fill once per mount. Scroll moves the cached layers,
 // so there's no particle loop, WebGL dependency or video download.
@@ -43,8 +43,8 @@ function Pour() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const grains = Array.from({ length: 620 }, () => ({
-      delay: Math.random() ** 1.45 * 365,
-      flight: 175 + Math.random() * 55,
+      delay: Math.random() ** 1.34 * 870,
+      flight: 335 + Math.random() * 105,
       spread: (Math.random() + Math.random() - 1) * 62,
       size: 1.2 + Math.random() ** 2 * 3.3,
       kick: Math.random() ** 4,
@@ -54,22 +54,19 @@ function Pour() {
     let started = false;
     let visible = false;
     let ready = false;
-    let scrolling = false;
-    let idle: number | undefined;
     const stop = () => {
       cancelAnimationFrame(frame);
       stage.removeAttribute('data-pouring');
       ctx.clearRect(0, 0, 900, 900);
     };
     const start = () => {
-      if (scrolling || started || !visible || !ready || !canvas.closest('[data-motion]')) return;
+      if (started || !visible || !ready || !canvas.closest('[data-motion]')) return;
       started = true;
-      window.removeEventListener('scroll', onScroll);
       stage.setAttribute('data-pouring', '');
       const birth = performance.now();
       const draw = (now: number) => {
         const elapsed = now - birth;
-        if (elapsed > 650 || !canvas.closest('[data-motion]')) return stop();
+        if (elapsed > 1460 || !canvas.closest('[data-motion]')) return stop();
         ctx.clearRect(0, 0, 900, 900);
         for (const g of grains) {
           const age = (elapsed - g.delay) / g.flight;
@@ -86,29 +83,20 @@ function Pour() {
       };
       frame = requestAnimationFrame(draw);
     };
-    // An anchor jump can bring the bowl into view halfway through a scroll.
-    const onScroll = () => {
-      scrolling = true;
-      clearTimeout(idle);
-      idle = window.setTimeout(() => {
-        scrolling = false;
-        start();
-      }, 80);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) start();
-      else if (started) stop();
-    }, { rootMargin: '-' + (document.querySelector('.rt-nav')?.clientHeight ?? 0) + 'px 0px 0px' });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) start();
+        else if (started) stop();
+      },
+      { rootMargin: '-' + (document.querySelector('.rt-nav')?.clientHeight ?? 0) + 'px 0px 0px' },
+    );
     observer.observe(stage.querySelector('.rt-bowl')!);
     const timer = window.setTimeout(() => {
       ready = true;
       start();
-    }, 320);
+    }, 480);
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      clearTimeout(idle);
       clearTimeout(timer);
       observer.disconnect();
       stop();
@@ -116,6 +104,70 @@ function Pour() {
   }, []);
   return <canvas ref={surface} className="rt-pour" width={900} height={900} aria-hidden="true" />;
 }
+
+// Each part has its own engraved horizon. The sun, water and star chart
+// stay in the same coordinate space as the watch face as it scales.
+const Sky = memo(function Sky() {
+  // Group the etching into paths so scroll only moves three layers.
+  const rays = Array.from({ length: 73 }, (_, i) => {
+    const angle = ((i * 2.5 - 90) * Math.PI) / 180;
+    const point = (r: number) =>
+      Math.round(250 + r * Math.sin(angle)) + ' ' + Math.round(309 - r * Math.cos(angle));
+    return 'M' + point(131) + 'L' + point(i % 3 ? 314 : 463);
+  }).join('');
+  const waves = Array.from(
+    { length: 21 },
+    (_, i) =>
+      'M-245 ' +
+      (310 - 3 * i) +
+      'C90 ' +
+      (560 - 8 * i) +
+      ' 375 ' +
+      (110 - 9 * i) +
+      ' 778 ' +
+      (235 + 10 * i),
+  ).join('');
+  const stars = Array.from(
+    { length: 132 },
+    (_, i) =>
+      'M' +
+      (((i * 233) % 770) - 135) +
+      ' ' +
+      (((i * i * 41) % 547) - 25) +
+      (i % 13 ? 'l1 1 -1 1 -1 -1Z' : 'm0 -6q0 6 5 6q-5 0 -5 6q0 -6 -5 -6q5 0 5 -6Z'),
+  ).join('');
+  return (
+    <svg
+      className="rt-sky"
+      viewBox="-225 -225 950 950"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+    >
+      <g className="rt-dawn">
+        <path d="M-225 309H725" />
+        <path d={rays} />
+        <path d="M120 309a130 130 0 0 1 260 0M111 309a139 139 0 0 1 278 0" />
+      </g>
+      <g className="rt-tides">
+        <path d={waves} />
+      </g>
+      <g className="rt-night">
+        <path d="M-66 115L-8 133 7 89 101 54 113 23M424 353L530 394 571 319 519 280 530 394 597 407" />
+        {[-66, -8, 7, 101, 113, 424, 530, 571, 519, 597].map((x, i) => (
+          <circle
+            key={i}
+            cx={x}
+            cy={[115, 133, 89, 54, 23, 353, 394, 319, 280, 407][i]}
+            r="2"
+            fill="currentColor"
+          />
+        ))}
+        <path d={stars} fill="currentColor" />
+      </g>
+    </svg>
+  );
+});
 
 function Dial() {
   return (
@@ -150,6 +202,10 @@ function Dial() {
         <path pathLength="1" d="M250 18 A232 232 0 0 0 18 250" />
         <path pathLength="1" d="M250 18 A232 232 0 0 1 482 250" />
       </g>
+      <g className="rt-time">
+        <circle cx="250" cy="54" r="8" opacity=".22" fill="currentColor" stroke="none" />
+        <path d="M250 45L254 54L250 63L246 54Z" fill="currentColor" stroke="none" />
+      </g>
       <path d="M250 475L254 482L250 489L246 482Z" fill="currentColor" stroke="none" />
     </svg>
   );
@@ -161,7 +217,7 @@ type CapsuleProps = {
   choose: (part: number) => void;
 };
 
-export default function Capsule({ selected, options, choose }: CapsuleProps) {
+function Capsule({ selected, options, choose }: CapsuleProps) {
   const [pour, setPour] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -175,6 +231,7 @@ export default function Capsule({ selected, options, choose }: CapsuleProps) {
   return (
     <div className="rt-instrument">
       <div className="rt-capsule" data-part={selected}>
+        <Sky />
         <Dial />
         <div className="rt-hand" aria-hidden="true">
           <span />
@@ -192,8 +249,17 @@ export default function Capsule({ selected, options, choose }: CapsuleProps) {
           </div>
         </div>
         <div className="rt-scoop" aria-hidden="true" data-ready={loaded}>
-          <img ref={scoop} src="/ritual/spoon.webp" loading="lazy" width={960} height={740}
-            alt="" hidden={failed} onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />
+          <img
+            ref={scoop}
+            src="/ritual/spoon.webp"
+            loading="lazy"
+            width={960}
+            height={740}
+            alt=""
+            hidden={failed}
+            onLoad={() => setLoaded(true)}
+            onError={() => setFailed(true)}
+          />
         </div>
         {failed && selected === 1 && <span className="rt-scoop-fallback">Daily Powder</span>}
         <span className="rt-bowl" aria-hidden="true" />
@@ -217,9 +283,19 @@ export default function Capsule({ selected, options, choose }: CapsuleProps) {
         </div>
       </div>
       <div id="rt-selection" role="status" aria-atomic="true" className="rt-dial-label">
-        <strong>{options[selected].name}</strong>
-        <span>{['3 morning capsules', 'One scoop in the morning. One in the evening.', '3 evening capsules'][selected]}</span>
+        <strong key={selected}>{options[selected].name}</strong>
+        <span>
+          {
+            [
+              '3 morning capsules',
+              'One scoop in the morning. One in the evening.',
+              '3 evening capsules',
+            ][selected]
+          }
+        </span>
       </div>
     </div>
   );
 }
+
+export default memo(Capsule);

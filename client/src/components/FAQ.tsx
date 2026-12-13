@@ -1,6 +1,7 @@
 /* client/src/components/FAQ.tsx */
 import { Link } from 'wouter';
 
+import { Vine } from '@/pages/Keepsakes';
 import { Plus } from 'lucide-react';
 
 export default function FAQ() {
@@ -72,11 +73,13 @@ export default function FAQ() {
           <Link href="/contact" className="rt-link">
             Request ingredient data
           </Link>
+          <Vine />
         </div>
         <div className="rt-answers">
-          {faqs.map(({ question, answer }) => (
+          {faqs.map(({ question, answer }, index) => (
             <details key={question}>
               <summary>
+                <span aria-hidden="true">{String(index + 1).padStart(2,'0')}</span>
                 {question}
                 <Plus aria-hidden="true" />
               </summary>

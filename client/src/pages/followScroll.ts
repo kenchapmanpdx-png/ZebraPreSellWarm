@@ -4,7 +4,7 @@ export function followScroll(page: HTMLElement) {
   if (CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) return;
   const clamp = (x: number) => Math.max(0, Math.min(1, x));
   const stages = Array.from(
-    page.querySelectorAll<HTMLElement>('.rt-capsule,.rt-story figure,.rt-reserve'),
+    page.querySelectorAll<HTMLElement>('.rt-capsule,.rt-story figure'),
   );
   let frame = 0;
   const draw = () => {

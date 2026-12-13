@@ -1,7 +1,7 @@
 /* client/src/components/Hero.tsx */
 import type { useWaitlist } from './WaitlistModal';
 import { ArrowRight, Check } from 'lucide-react';
-import { Savannah } from '@/pages/Keepsakes';
+import Savannah from '@/pages/Savannah';
 
 type Props = { waitlist: ReturnType<typeof useWaitlist>; modalOpen: boolean };
 
@@ -9,7 +9,7 @@ export default function Hero({ waitlist, modalOpen }: Props) {
   const { sent, pending: isSubmitting, email, update, error: emailError, submit } = waitlist;
   return (
     <section className="rt-reserve" id="waitlist">
-      <Savannah />
+      <Savannah suspended={modalOpen} />
       <div className="rt-wrap">
         <h2>
           {sent ? <>You’re on <em>the list.</em></> : <>Join the <em>waitlist.</em></>}

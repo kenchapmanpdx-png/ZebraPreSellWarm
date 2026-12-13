@@ -5,7 +5,7 @@ import { COPYRIGHT_YEAR } from "@/lib/siteDates";
 import { datesFor } from "@/data/pageDates";
 import { CLUSTER_HUBS } from "@/data/clusterHubs";
 
-export default function Footer() {
+export default function Footer({ brand }: { brand?: React.ReactNode }) {
   const scrollToTop = () => window.scrollTo({
     top: 0,
     behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
@@ -24,12 +24,14 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-3 mb-6">
+              {brand ?? <>
               <div className="w-10 h-10 bg-[#EBE8E1] rounded-lg flex items-center justify-center text-[#3D3733] font-serif font-bold text-xl">
                 Z
               </div>
               <span className="font-serif font-bold text-2xl tracking-tight">
                 Zebra<span className="text-[#B36B4D]">Thrive</span>
               </span>
+              </>}
             </div>
             <p className="text-[#EBE8E1]/80 text-sm leading-relaxed mb-8">
               Supplements formulated for the hypermobile and histamine-sensitive.
