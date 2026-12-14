@@ -94,7 +94,7 @@ const STATIC_ROUTES: Record<string, RouteMeta> = {
       "Every ingredient in ZebraThrive's AM capsules, PM capsules, and Daily Powder, with doses, forms, evidence, and the reason each one is included.",
   },
   "/our-promise": {
-    title: "Our Promise: Constitution | ZebraThrive",
+    title: "Our quality standards | ZebraThrive",
     description:
       "ZebraThrive's commitments: disclosed ingredients and confirmed excipients, lots checked against their COAs, cited evidence and honest limits on what we claim.",
   },
@@ -359,7 +359,7 @@ function articleForOurPromise(description: string): Record<string, unknown> {
     "@id": url,
     url,
     mainEntityOfPage: url,
-    headline: "Our Constitution: what ZebraThrive commits to",
+    headline: "Our quality standards",
     description,
     inLanguage: "en-US",
     isPartOf: { "@id": WEBSITE_ID },
@@ -380,7 +380,7 @@ function articleForExcipients(description: string): Record<string, unknown> {
     "@id": url,
     url,
     mainEntityOfPage: url,
-    headline: "Excipients: what ZebraThrive leaves out, and what it uses instead",
+    headline: "Excipients we use and avoid",
     description,
     inLanguage: "en-US",
     isPartOf: { "@id": WEBSITE_ID },

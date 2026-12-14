@@ -293,7 +293,7 @@ function ingredientsIndexMarkdown(): string {
 
 function excipientsMarkdown(): string {
   const lines: string[] = [];
-  lines.push("# Excipients: what ZebraThrive leaves out, and what it uses instead", "");
+  lines.push("# Excipients we use and avoid", "");
   lines.push(`> ${EXCIPIENTS_INTRO}`, "");
   lines.push(`**Page:** ${BASE}/excipients`, "**Brand:** ZebraThrive", "**Author:** Ken Chapman, Founder of ZebraThrive", `**Last updated:** ${updatedFor("/excipients")}`, "");
   lines.push("## What is an excipient?", "", EXCIPIENT_DEFINITION, "");
@@ -363,7 +363,7 @@ ${FDA_DISCLAIMER}
     },
     {
       path: "our-promise.md",
-      content: `# Our Promise: ZebraThrive's Constitution
+      content: `# Our quality standards
 
 > ZebraThrive's formal commitment to the Zebra community: full ingredient transparency, documented ingredient decisions, COA-based testing, and accountability when we get something wrong.
 

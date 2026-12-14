@@ -225,8 +225,8 @@ export default function Excipients() {
               Every active and every confirmed excipient, documented
             </h2>
             <p className="text-base md:text-lg leading-relaxed text-[#EBE8E1]/85 mb-8">
-              The ingredient pages list form, dose, evidence and the excipients to avoid for each active. The
-              constitution page states what we commit to and what we will not claim.
+              The ingredient pages list form, dose, evidence and the excipients to avoid for each active. Our
+              quality standards explain what we commit to and what we will not claim.
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
@@ -239,7 +239,7 @@ export default function Excipients() {
                 href="/our-promise"
                 className="inline-flex justify-center px-6 py-3 border border-[#EBE8E1]/40 text-[#EBE8E1] text-xs font-bold uppercase tracking-[0.2em] rounded-full hover:bg-white/10 transition-colors"
               >
-                Read the constitution
+                Read our quality standards
               </Link>
               <a
                 href="/#waitlist"
