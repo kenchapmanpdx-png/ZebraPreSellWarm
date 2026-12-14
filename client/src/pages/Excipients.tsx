@@ -35,14 +35,11 @@ export default function Excipients() {
           <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Excipients" }]} />
 
           <header className="mb-12">
-            <span className="inline-block text-[10px] md:text-xs font-black uppercase tracking-[0.4em] text-[#8F5238] mb-4">
-              Excipients we refuse to use
-            </span>
             <h1
               className="font-serif font-bold text-[#3D3733] leading-tight mb-6"
               style={{ fontSize: "clamp(2.25rem, 6vw, 4.25rem)" }}
             >
-              Excipients: what ZebraThrive leaves out, and what it uses instead
+              Excipients we use and avoid
             </h1>
             <p className="text-lg md:text-xl text-[#3D3733] leading-relaxed">{EXCIPIENTS_INTRO}</p>
             <p className="mt-6 text-sm text-[#5D5752]">

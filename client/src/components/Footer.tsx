@@ -1,3 +1,4 @@
+import { Wordmark } from './Navigation';
 /* client/src/components/Footer.tsx */
 import { Link, useLocation } from "wouter";
 import { ArrowUp } from "lucide-react";
@@ -24,14 +25,7 @@ export default function Footer({ brand }: { brand?: React.ReactNode }) {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-3 mb-6">
-              {brand ?? <>
-              <div className="w-10 h-10 bg-[#EBE8E1] rounded-lg flex items-center justify-center text-[#3D3733] font-serif font-bold text-xl">
-                Z
-              </div>
-              <span className="font-serif font-bold text-2xl tracking-tight">
-                Zebra<span className="text-[#B36B4D]">Thrive</span>
-              </span>
-              </>}
+              {brand ?? <a href="/" className="rt-logo"><Wordmark /></a>}
             </div>
             <p className="text-[#EBE8E1]/80 text-sm leading-relaxed mb-8">
               Supplements formulated for the hypermobile and histamine-sensitive.
@@ -50,7 +44,7 @@ export default function Footer({ brand }: { brand?: React.ReactNode }) {
                 {CLUSTER_HUBS.filter((h) => h.published).map((h) => (
                   <li key={h.path}><Link href={h.path} className="hover:text-white transition-colors">{h.crumb}</Link></li>
                 ))}
-                <li><Link href="/our-promise" className="hover:text-white transition-colors">The Constitution</Link></li>
+                <li><Link href="/our-promise" className="hover:text-white transition-colors">Our quality standards</Link></li>
               </ul>
             </nav>
             <nav aria-labelledby="footer-legal">

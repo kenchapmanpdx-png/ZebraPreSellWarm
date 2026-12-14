@@ -2759,7 +2759,7 @@ export const ingredientList = [
     "Biotin", "Boron", "Molybdenum"
 ];
 
-const slugify = (text: string) => {
+export const slugify = (text: string) => {
     const namePart = text.split(' (')[0];
     return namePart.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 };

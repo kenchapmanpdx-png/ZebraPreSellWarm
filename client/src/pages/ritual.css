@@ -1170,3 +1170,48 @@ body:has(.ritual) > a[href='#main-content']:focus {
     overflow-x: clip;
   }
 }
+
+/* Shared masthead and editorial pages */
+.reference-nav .rt-nav { background: #faf6eefc; box-shadow: 0 1px 0 var(--rule); }
+.reference-nav ~ footer .rt-logo { --serif: 'Playfair Display Variable', Georgia, serif; --copper: #efbb93; }
+.reference-nav ~ footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.reference-nav ~ main {
+  background: #faf6ee;
+  color: #233e33;
+  scroll-margin-top: 112px;
+  --serif: 'Playfair Display Variable', Georgia, serif;
+}
+.reference-nav ~ main :is(h1,h2,h3) { font-family: var(--serif); letter-spacing: -.035em; text-wrap: balance; }
+.reference-nav ~ main h1 {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: 570;
+  line-height: 1.1;
+  color: #102f25;
+  overflow-wrap: anywhere;
+}
+.reference-nav ~ main :is(h2,h3):where([class*="3D3733"],[class*="5A3E2B"]) { color: #102f25; }
+.reference-nav ~ main :is(section,article,div)[class*="bg-[#EBE8E1]"]:not([class*="]/"]) { background-color: #faf6ee; }
+.reference-nav ~ main :is(.shadow-xl,.shadow-2xl) { box-shadow: 0 5px 22px #102f250b; }
+.reference-nav ~ main :is(a,button,input):focus-visible { outline: 3px solid #a55535; outline-offset: 4px; }
+.ritual .rt-formula h2 span { color: #f2cca1; }
+.ritual .rt-story h2 { text-wrap: balance; }
+.ritual .rt-faq h2 { text-wrap: balance; }
+.dose-guide { padding: clamp(110px, 10vw, 158px) 6% 90px; }
+.dose-guide > * { max-width: 1060px; margin-inline: auto; }
+.dose-guide > p { padding-block: 20px 34px; padding-right: max(0px, min(100%, 1060px) - 670px); line-height: 1.75; }
+.dose-search { display:flex; align-items:center; justify-content:space-between; gap: 15px; flex-wrap:wrap; padding-bottom: 24px; font-size: .94rem; }
+.dose-search label { display:flex; width:min(100%, 440px); align-items:center; gap:12px; padding: 0 18px; border: 1px solid #859084; border-radius: 10px; background:#fffdf8; }
+.dose-search input { min-width:0; background:transparent; font-size:1rem; width:100%; padding:15px 0; }
+.dose-search input::placeholder { color:#52655a; opacity:1; }
+.dose-guide > ul > li { border-top: 1px solid #102f2538; }
+.dose-guide > ul > li:last-child { border-bottom: 1px solid #102f2538; }
+.dose-guide > ul > li a { display:grid; grid-template-columns: 40% 1fr auto; align-items:center; gap:24px; padding:24px 10px; line-height:1.6; }
+.dose-guide > ul > li strong { font: 570 clamp(1.22rem,2vw,1.52rem)/1.35 var(--serif); overflow-wrap:anywhere; }
+.dose-guide > ul > li svg { color:#904826; }
+.dose-guide > ul > li a:is(:hover,:focus-visible) { background:#f4eddf; }
+.dose-guide > ul > li a:is(:hover,:focus-visible) strong { color:#904826; }
+@media(max-width:760px) {
+  .dose-guide > ul > li a { grid-template-columns: 1fr auto; gap:8px; padding:20px 0; }
+  .dose-guide > ul > li svg { grid-column:2; grid-row:1; }
+  .dose-guide > ul > li span { grid-column:1/-1; }
+}

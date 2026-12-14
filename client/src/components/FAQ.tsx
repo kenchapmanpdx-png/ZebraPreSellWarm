@@ -67,7 +67,7 @@ export default function FAQ() {
       <div className="rt-wrap rt-pair">
         <div>
           <h2>
-            Common <em>questions.</em>
+            Common questions
           </h2>
           <p>Need something to share with your clinician?</p>
           <Link href="/contact" className="rt-link">

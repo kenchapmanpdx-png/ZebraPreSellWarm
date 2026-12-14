@@ -1,156 +1,129 @@
-/* client/src/components/Navigation.tsx */
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "wouter";
-import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import WaitlistModal from "./WaitlistModal";
+import { memo, useState, useEffect, useRef } from 'react';
+import { useLocation } from 'wouter';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
+import WaitlistModal, { useWaitlist } from './WaitlistModal';
+import Savannah from '@/pages/Savannah';
 
-const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+type JoinProps = { join: () => void; joined: boolean };
 
-export default function Navigation() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [location] = useLocation();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const navLinks = [
-    { name: "Our Purpose", href: "/#story" },
-    { name: "Ingredients", href: "/ingredients" },
-    { name: "Excipients", href: "/excipients" },
-    // { name: "The How", href: "/the-how" }, // hidden 2026-05-12 until ready
-    // { name: "Quality", href: "/#quality" }, // hidden
-    // { name: "Formulas", href: "/#products" }, // hidden
-    { name: "Our Promise", href: "/our-promise" },
-    // { name: "Reserve", href: "/preorder" }, // hidden
-  ];
-
-  const handleLogoClick = (e: React.MouseEvent) => {
-    if (location === "/") {
-      e.preventDefault();
-      scrollToTop();
-    }
-    // else: let the Link navigate; scroll-to-top is handled by useScrollToTop in App
-  };
-
-  const openWaitlist = () => {
-    setIsOpen(false); // close mobile menu if open
-    setModalOpen(true);
-  };
-
+export function Wordmark() {
   return (
     <>
-      <nav
-        aria-label="Main"
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "bg-[#EBE8E1]/80 backdrop-blur-xl border-b border-white/20 py-4"
-            : "bg-transparent py-6"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          {/* LOGO */}
-          <Link
-            href="/"
-            onClick={handleLogoClick}
-            aria-label="ZebraThrive home"
-            className="flex items-center gap-2 cursor-pointer group"
-          >
-            {/* Decorative mark. The "Z" is CSS content, not DOM text, so the
-                link's visible text ("ZebraThrive") stays inside its accessible
-                name ("ZebraThrive home") per WCAG 2.5.3. */}
-            <div
-              aria-hidden="true"
-              className="w-8 h-8 bg-[#3D3733] rounded-lg flex items-center justify-center text-[#EBE8E1] font-serif font-bold text-lg group-hover:bg-[#B36B4D] transition-colors before:content-['Z']"
-            />
-            <span className="font-serif font-bold text-2xl text-[#3D3733] tracking-tight">
-              Zebra<span className="text-[#A4613A]">Thrive</span>
-            </span>
-          </Link>
-
-          {/* DESKTOP LINKS */}
-          <div className="hidden md:flex items-center gap-10">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={`text-xs font-bold uppercase tracking-[0.15em] transition-colors relative group ${
-                  location === link.href ? "text-[#7A452F]" : "text-[#5D5752] hover:text-[#7A452F]"
-                }`}
-              >
-                {link.name}
-                <span
-                  className={`absolute -bottom-1 left-0 h-[1px] bg-[#B36B4D] transition-all duration-300 ${
-                    location === link.href ? "w-full" : "w-0 group-hover:w-full"
-                  }`}
-                />
-              </Link>
-            ))}
-          </div>
-
-          {/* DESKTOP CTA - opens waitlist modal */}
-          <div className="hidden md:flex items-center gap-6">
-            <button
-              type="button"
-              onClick={openWaitlist}
-              className="px-6 py-2.5 bg-[#0F2A22] hover:bg-[#B36B4D] text-white text-xs font-bold uppercase tracking-[0.2em] rounded-full transition-all hover:scale-105 shadow-lg"
-            >
-              Join Waitlist
-            </button>
-          </div>
-
-          {/* MOBILE MENU TOGGLE */}
-          <button
-            type="button"
-            className="md:hidden text-[#3D3733] p-2 -mr-2"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
-          </button>
-        </div>
-
-        {/* MOBILE MENU OVERLAY */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="absolute top-full left-0 w-full bg-[#EBE8E1] border-t border-[#3D3733]/10 shadow-2xl md:hidden p-6 flex flex-col gap-6"
-            >
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setIsOpen(false)}
-                  className="text-sm font-bold uppercase tracking-[0.2em] text-[#3D3733]"
-                >
-                  {link.name}
-                </Link>
-              ))}
-              <button
-                type="button"
-                onClick={openWaitlist}
-                className="w-full py-4 bg-[#0F2A22] text-white font-bold uppercase tracking-[0.2em] rounded-xl active:bg-[#B36B4D] text-center"
-              >
-                Join Waitlist
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
-
-      {/* Shared waitlist popup, opened by either desktop or mobile CTA */}
-      <WaitlistModal open={modalOpen} onOpenChange={setModalOpen} />
+      <svg viewBox="0 0 90 94" fill="currentColor" aria-hidden="true">
+        <path d="M3 56C10 34 24 8 46 1L42 12C22 22 21 45 3 56ZM2 61l6-5C0 77 22 69 27 86 16 76-4 81 2 61Z" />
+        <path d="M11 52l4-4c2 25 19 18 20 45l-3-1C29 71 6 78 11 52ZM17 45l4-6c4 20 21 26 23 42C34 73 17 61 17 45ZM23 35l4-6c2 24 22 32 21 51l-3-7C40 61 24 55 23 35ZM29 26l5-6c-1 16 7 30 12 38l1 9C40 58 29 44 29 26ZM36 18l5-4c-1 15 1 24 4 31l1 9C39 44 35 29 36 18ZM43 13c3-14 11-16 11-8l-3 6-1-6-3 12-4 2ZM43 21l4-2-4 17ZM54 15c1-11 9-18 9 2l-3-2-1-7-1 7Z" />
+        <path
+          fillRule="evenodd"
+          d="M51 17c14-4 22 23 31 34l-4 1C70 40 64 20 51 17ZM50 19l9 12 4-1 6 12-12-5-8-13ZM48 27l5 7c-4 7-6 12-4 29-6-13-2-28-1-36ZM55 37l5 4c-6 4-7 11-5 23-6-6-4-18 0-27ZM62 42l9 3-13 4c0-3 1-5 4-7ZM58 52c5-5 12-5 15-2-9 1-14 4-13 14-3-3-3-8-2-12ZM62 60c1-6 8-9 13-7-6 3-10 4-11 12ZM66 64c0-5 6-7 11-7l-1 4c-8 0-6 4-6 6ZM71 66c0-4 9 0 8-12l5-2c9 9 6 25-4 26-7 1-10-7-9-12ZM81 66c-1 5 6 1 3-3Z"
+        />
+      </svg>
+      ZebraThrive
     </>
   );
+}
+
+export const Header = memo(function Header({ join, joined, home = false }: JoinProps & { home?: boolean }) {
+  const [locationPath] = useLocation();
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = header.current!;
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('nav a[href^="#"]'));
+    const scroll = () => {
+      nav.classList.toggle('rt-scrolled', window.scrollY > 32);
+    };
+    const highlight = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const link = links.find((a) => a.hash === '#' + entry.target.id);
+          if (entry.isIntersecting) link?.setAttribute('aria-current', 'location');
+          else link?.removeAttribute('aria-current');
+        }
+      },
+      { rootMargin: '-29% 0px -69% 0px' },
+    );
+    for (const link of links) {
+      const target = document.getElementById(link.hash.slice(1));
+      if (target) highlight.observe(target);
+    }
+    scroll();
+    window.addEventListener('scroll', scroll, { passive: true });
+    return () => {
+      highlight.disconnect();
+      window.removeEventListener('scroll', scroll);
+    };
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => {
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
+  }, [open]);
+  return (
+    <header ref={header} className="rt-nav" data-open={open}>
+      <div className="rt-wrap">
+        <a
+          href={home ? "#start" : "/"}
+          className="rt-logo"
+          aria-label="ZebraThrive home"
+          onClick={() => setOpen(false)}
+        >
+          <Wordmark />
+        </a>
+        <button
+          className="rt-menu"
+          type="button"
+          ref={trigger}
+          aria-label={open ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={open}
+          aria-controls="ritual-links"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav aria-label="Main" id="ritual-links" onClick={() => setOpen(false)}>
+          <a href={home ? "#products" : "/#products"}>The System</a>
+          <a href={home ? "#story" : "/#story"}>Our Story</a>
+          <a href="/ingredients" aria-current={!home && locationPath.startsWith("/ingredients") ? "page" : undefined}>Ingredients</a>
+          <a href={home ? "#quality" : "/#quality"}>Our Standards</a>
+          <a href={home ? "#faq" : "/#faq"}>FAQ</a>
+        </nav>
+        <button
+          type="button"
+          className="rt-button rt-nav-join"
+          onClick={() => {
+            setOpen(false);
+            join();
+          }}
+        >
+          {joined ? 'On the list' : 'Join the waitlist'} <ArrowUpRight size={17} />
+        </button>
+      </div>
+    </header>
+  );
+});
+
+
+export default function Navigation() {
+  const [open, setOpen] = useState(false);
+  const waitlist = useWaitlist();
+  return <div className="ritual reference-nav">
+    <Header join={() => setOpen(true)} joined={waitlist.sent} />
+    <WaitlistModal open={open} onOpenChange={setOpen} waitlist={waitlist} scenery={<Savannah miniature />} />
+  </div>;
 }

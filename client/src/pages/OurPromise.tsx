@@ -38,22 +38,14 @@ export default function OurPromise() {
       <Navigation />
 
       <main id="main-content">
-      {/* THE CONSTITUTION HEADER: Slow Fade Down */}
-      <section className="relative pt-32 pb-20 px-6 bg-[#DED9D0]">
-        <div className="container mx-auto max-w-5xl text-center relative z-10" data-aos="fade-down">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 max-w-[92vw] px-4 sm:px-6 py-2 rounded-full bg-white/60 border border-[#A4613A]/20 text-[#0F2A22] text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] sm:tracking-[0.4em] backdrop-blur-md shadow-sm text-center">
-            <ShieldCheck size={16} className="text-[#A4613A] flex-shrink-0" aria-hidden="true" />
-            The Zebra Science Promise
-          </div>
-
-          <h1 className="font-serif font-bold mb-10 text-[#5A3E2B] leading-tight break-words" style={{ fontSize: 'clamp(2.5rem, 9vw, 6rem)' }}>
-            Our <span className="text-[#A4613A] italic font-normal">Constitution</span>
-          </h1>
-
-          <div className="max-w-4xl mx-auto" data-aos="fade-up" data-aos-delay="200">
-            <div className="px-8 py-10 rounded-[3rem] bg-white/40 border-2 border-white backdrop-blur-xl shadow-2xl">
-              <p className="text-xl md:text-2xl text-[#3D3733] font-bold leading-relaxed">
-                ZebraThrive exists because people with EDS, POTS and MCAS, conditions that are commonly co-reported, often find generic multivitamins hard to tolerate. We built a formulation around the sensitivities this community reports from the start, instead of adding a few headline ingredients to a standard multivitamin. This page is our constitution: a formal, public commitment to how we do that work.
+      <section className="pt-32 pb-12 px-6">
+        <div className="max-w-4xl mx-auto">
+          <h1 className="font-serif mb-6">Our quality standards</h1>
+          <div>
+            <div>
+              <p className="text-lg leading-relaxed">
+                Before you decide what belongs in your routine, you should know how we choose ingredients,
+                check the evidence and test each batch. Here’s what we commit to and what we’re still verifying.
               </p>
               {/* Byline backs the Article JSON-LD author/dates (prerender.tsx). */}
               <p className="mt-6 text-sm text-[#5D5752]">
@@ -77,7 +69,7 @@ export default function OurPromise() {
         <div className="container mx-auto max-w-3xl">
           <div className="space-y-6 text-lg md:text-xl text-[#3D3733] leading-relaxed">
             <p>
-              Our constitution is short and specific. <strong>The claims on our ingredient pages are linked to published research, and we flag where the evidence is lab or animal only.</strong> Summary pages like the homepage link to the ingredient pages, where the citations live. Mechanism citations include lab and animal studies where those are the best available evidence, labeled that way; dose claims come from human trials wherever those exist. Each ingredient page lists the PMID, authors, study design and finding so you can judge the evidence yourself, and we correct any citation found to be wrong or under notice. If we cannot back a claim with evidence, we do not make it.
+              <strong>The claims on our ingredient pages are linked to published research, and we flag where the evidence is lab or animal only.</strong> Summary pages like the homepage link to the ingredient pages, where the citations live. Mechanism citations include lab and animal studies where those are the best available evidence, labeled that way; dose claims come from human trials wherever those exist. Each ingredient page lists the PMID, authors, study design and finding so you can judge the evidence yourself, and we correct any citation found to be wrong or under notice. If we cannot back a claim with evidence, we do not make it.
             </p>
             <p>
               <a href="/excipients" className="text-[#8F5238] font-bold underline underline-offset-2 hover:text-[#3D3733]">Every confirmed excipient is listed on our Excipients page</a> and chosen for sensitive systems: HPMC capsules (no gelatin), a calcium carbonate opacifier on the PM caps (no titanium dioxide), and rice hull concentrate and L-leucine as flow agents (no magnesium stearate). We are confirming that the capsule shells contain no carrageenan. Some vitamins and actives arrive on carriers, and we list those too: maltodextrin on the vitamin D3 (about 18 mg a day), microcrystalline cellulose on the vitamin K2 (about 10 mg), sunflower lecithin and maltodextrin in the quercetin phytosome, dicalcium phosphate with the biotin (about 31 mg), maltodextrin and silica with the molybdenum (under 6 mg), and silica in the taurine (up to 7.5 mg). We are confirming the remaining carriers, including those in the selenium premix and the boron glycinate, with our manufacturer and will list them before launch. No FD&C dyes and no added citric acid, and we are confirming with suppliers that no raw-material carrier contains citric acid or soy. Some ingredients, including vitamin C, vitamin B2 and vitamin B12, are made with a fermentation step because no non-fermented commercial form exists, and we disclose which ones. Every ingredient lot will be checked against its Certificate of Analysis before production, and each finished batch will go through our manufacturer's finished-product testing before release.

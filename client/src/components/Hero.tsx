@@ -12,7 +12,7 @@ export default function Hero({ waitlist, modalOpen }: Props) {
       <Savannah suspended={modalOpen} />
       <div className="rt-wrap">
         <h2>
-          {sent ? <>You’re on <em>the list.</em></> : <>Join the <em>waitlist.</em></>}
+          {sent ? <>You’re on <em>the list.</em></> : <>Join the waitlist.</>}
         </h2>
         {!sent && <p>Get first access to the full 30-day set and founder pricing on the first batch.</p>}
         <div role={modalOpen ? undefined : "status"}>
